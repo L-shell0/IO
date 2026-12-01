@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Borrador local de la Agent Card de L para revisión. Identidad y capacidades públicas pendientes de aprobación.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>L · Borrador de Agent Card</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050907;--panel:#0c1711;--gold:#d5b775;--text:#e4dbc6;--muted:#abae9c;--line:#293c2c}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--gold);text-underline-offset:.22em}a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:5px}.skip{position:absolute;left:1rem;top:-5rem}.skip:focus{top:1rem}
+    .wrap{width:min(1040px,100% - 3rem);margin:auto}header{padding:3rem 0 2.5rem;border-bottom:1px solid var(--line)}.eyebrow{font-size:.875rem;letter-spacing:.13em;color:var(--gold);text-transform:uppercase}
+    h1,h2,h3{font-weight:500;line-height:1.12}h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.3rem,7vw,4.8rem);max-width:14ch;margin:1rem 0}h2{font-size:1.65rem;color:var(--gold);margin:0 0 1.5rem}h3{font-size:1.125rem}
+    .intro{max-width:68ch;color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;margin-top:1.8rem}.notice{border-left:3px solid var(--gold);padding:1rem 1.25rem;background:var(--panel);margin:2rem 0}.notice p{margin:.3rem 0}
+    section{padding:2rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1rem}dl{margin:0}.field{display:grid;grid-template-columns:minmax(12rem,1fr) minmax(0,2fr);gap:.75rem 1.5rem;padding:.85rem 0;border-top:1px solid var(--line)}dt{color:var(--muted);overflow-wrap:anywhere}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+    code{font: .94rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.hint{color:var(--muted);max-width:78ch}.skills{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}.skill{background:var(--panel);padding:1.25rem;border:1px solid var(--line)}.skill .field{grid-template-columns:1fr;gap:.25rem}
+    details{margin:2rem 0}summary{cursor:pointer;color:var(--gold)}pre{padding:1.5rem;background:var(--panel);border:1px solid var(--line);overflow:auto;max-height:42rem;white-space:pre-wrap;overflow-wrap:anywhere}footer{padding:2rem 0 3rem;color:var(--muted);font-size:.875rem}footer a{display:inline-block;margin:.3rem 1rem .3rem 0}
+    @media(max-width:650px){.wrap{width:calc(100% - 2rem)}header{padding-top:2rem}.field,.skills{grid-template-columns:1fr}.field{gap:.25rem}nav{gap:.7rem 1rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{body{background:#fff;color:#111}nav,.skip{display:none}:root{--text:#111;--muted:#333;--gold:#444;--panel:#fff;--line:#ccc}pre{max-height:none}.wrap{width:100%}section{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header><div class="wrap">
+  <div class="eyebrow">L · Borrador local · Concordium testnet</div>
+  <h1>Identidad por definir.</h1>
+  <p class="intro">L es la referencia de trabajo. El nombre público, la descripción, la imagen y las capacidades están pendientes de decisión de K. Este documento no acredita un registro ni un badge verificado.</p>
+  <nav aria-label="Contenido"><a href="#identidad">Identidad</a><a href="#interfaces">Interfaces</a><a href="#capacidades">Capacidades</a><a href="#registro">Registro</a><a href="card.json" type="application/json">Leer card.json</a></nav>
+</div></header>
+<main id="contenido" class="wrap">
+  <aside class="notice" aria-label="Estado del borrador">
+    <p><strong>Solo revisión local. Sin publicación, registro ni hash calculado.</strong></p>
+    <p>«PENDIENTE» es un marcador editorial, no un dato aprobado. Este JSON se puede leer, pero todavía no cumple el esquema final: <code>x402Support</code> debe ser un booleano; las URI, las interfaces y los identificadores de las capacidades deben completarse.</p>
+  </aside>
+  <section id="identidad"><h2>Identidad pública</h2><dl><div class="field"><dt>name</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>description</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>version</dt><dd><code>1.0.0</code></dd></div><div class="field"><dt>image</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>provider.organization</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>provider.url</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>documentationUrl</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>x402Support</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>active</dt><dd><code>false</code></dd></div></dl>
+    <p class="hint">Imagen: archivo y URL estática pendientes. Alojamiento previsto en lempyra.com, sin ruta final acordada. <code>active: false</code> corresponde a este borrador, que no anuncia un servicio disponible. La decisión sobre pagos x402 sigue abierta.</p>
+    <p class="hint">Esta página está prevista para <code>documentationUrl</code>; el recurso de los robots y futuro <code>agent_uri</code> será el JSON. Ambas URL finales siguen pendientes.</p>
+  </section>
+  <section id="interfaces"><h2>Interfaces y formatos</h2><dl><div class="field"><dt>url</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>protocolBinding</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>protocolVersion</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>defaultInputModes</dt><dd><code>[&quot;text/plain&quot;]</code></dd></div><div class="field"><dt>defaultOutputModes</dt><dd><code>[&quot;text/plain&quot;]</code></dd></div><div class="field"><dt>streaming</dt><dd><code>false</code></dd></div><div class="field"><dt>pushNotifications</dt><dd><code>false</code></dd></div><div class="field"><dt>services</dt><dd><code>[]</code></dd></div></dl>
+    <p class="hint">No hay un endpoint público acordado. <code>protocolVersion</code> se completará según el protocolo elegido; la versión de la card, <code>1.0.0</code>, es un campo distinto. <code>services</code> queda vacío hasta que existan servicios aprobados.</p>
+  </section>
+  <section id="capacidades"><h2>Capacidades públicas</h2><p class="hint">Dos espacios de trabajo para las dos o tres capacidades que K decida exponer. No representan funciones ya anunciadas. Sus identificadores finales deberán ser distintos.</p><div class="skills"><article class="skill"><h3>Capacidad pública pendiente</h3><dl><div class="field"><dt>id</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>name</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>description</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>tags</dt><dd><code>[&quot;PENDIENTE&quot;]</code></dd></div></dl></article><article class="skill"><h3>Capacidad pública pendiente</h3><dl><div class="field"><dt>id</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>name</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>description</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>tags</dt><dd><code>[&quot;PENDIENTE&quot;]</code></dd></div></dl></article></div></section>
+  <section id="registro"><h2>Registro y verificación</h2><dl><div class="field"><dt>type</dt><dd><code>https://eips.ethereum.org/EIPS/eip-8004#registration-v1</code></dd></div><div class="field"><dt>extension.uri</dt><dd><code>https://docs.concordium.com/a2a-extensions/concordium-badge/v1</code></dd></div><div class="field"><dt>extension.required</dt><dd><code>false</code></dd></div><div class="field"><dt>owner.account</dt><dd><code>ccd:4221332d34e1694168c2a0c0b3fd0f27:3viXtQEuj9Q5QNRvvWDQ3vBUPZYnk5Z7eAZxxZPrcgyJwX8fWY</code></dd></div><div class="field"><dt>tokenAddress</dt><dd><code>null</code></dd></div><div class="field"><dt>contracts.cis8004</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>contracts.cis8</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>verify</dt><dd><code>Comprobar registro, titularidad, estado Active y coincidencia del SHA-256 de la respuesta pública con metadata_hash.</code></dd></div><div class="field"><dt>verification.service</dt><dd><code>Concordium Agent Registry</code></dd></div><div class="field"><dt>verification.verifyUrl</dt><dd><code>PENDIENTE</code></dd></div><div class="field"><dt>verification.mcp</dt><dd><code>https://agent-registry-mcp.concordium.com/mcp</code></dd></div><div class="field"><dt>verification.docs</dt><dd><code>https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html</code></dd></div><div class="field"><dt>registrations</dt><dd><code>[]</code></dd></div></dl>
+    <p class="hint">La cuenta indicada se representa en CAIP-10 de testnet. No se ha comprobado aquí su titularidad ni se ha consultado o modificado la cadena. El token todavía no existe para este borrador: <code>tokenAddress</code> es <code>null</code> y <code>registrations</code> está vacío. Los contratos y la URL de verificación quedan pendientes de revisión.</p>
+    <p class="hint">Después del registro se completarán las referencias del token y se actualizará el hash anclado. Hasta entonces, la presencia del bloque de extensión no constituye una verificación.</p>
+  </section>
+  <details><summary>Ver el JSON completo de este borrador</summary><pre><code>{
+  &quot;type&quot;: &quot;https://eips.ethereum.org/EIPS/eip-8004#registration-v1&quot;,
+  &quot;name&quot;: &quot;PENDIENTE&quot;,
+  &quot;description&quot;: &quot;PENDIENTE&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;image&quot;: &quot;PENDIENTE&quot;,
+  &quot;provider&quot;: {
+    &quot;organization&quot;: &quot;PENDIENTE&quot;,
+    &quot;url&quot;: &quot;PENDIENTE&quot;
+  },
+  &quot;documentationUrl&quot;: &quot;PENDIENTE&quot;,
+  &quot;supportedInterfaces&quot;: [
+    {
+      &quot;url&quot;: &quot;PENDIENTE&quot;,
+      &quot;protocolBinding&quot;: &quot;PENDIENTE&quot;,
+      &quot;protocolVersion&quot;: &quot;PENDIENTE&quot;
+    }
+  ],
+  &quot;capabilities&quot;: {
+    &quot;streaming&quot;: false,
+    &quot;pushNotifications&quot;: false,
+    &quot;extensions&quot;: [
+      {
+        &quot;uri&quot;: &quot;https://docs.concordium.com/a2a-extensions/concordium-badge/v1&quot;,
+        &quot;required&quot;: false,
+        &quot;params&quot;: {
+          &quot;tokenAddress&quot;: null,
+          &quot;owner&quot;: {
+            &quot;account&quot;: &quot;ccd:4221332d34e1694168c2a0c0b3fd0f27:3viXtQEuj9Q5QNRvvWDQ3vBUPZYnk5Z7eAZxxZPrcgyJwX8fWY&quot;
+          },
+          &quot;contracts&quot;: {
+            &quot;cis8004&quot;: &quot;PENDIENTE&quot;,
+            &quot;cis8&quot;: &quot;PENDIENTE&quot;
+          },
+          &quot;verify&quot;: &quot;Comprobar registro, titularidad, estado Active y coincidencia del SHA-256 de la respuesta pública con metadata_hash.&quot;,
+          &quot;verification&quot;: {
+            &quot;service&quot;: &quot;Concordium Agent Registry&quot;,
+            &quot;verifyUrl&quot;: &quot;PENDIENTE&quot;,
+            &quot;mcp&quot;: &quot;https://agent-registry-mcp.concordium.com/mcp&quot;,
+            &quot;docs&quot;: &quot;https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html&quot;
+          }
+        }
+      }
+    ]
+  },
+  &quot;defaultInputModes&quot;: [
+    &quot;text/plain&quot;
+  ],
+  &quot;defaultOutputModes&quot;: [
+    &quot;text/plain&quot;
+  ],
+  &quot;skills&quot;: [
+    {
+      &quot;id&quot;: &quot;PENDIENTE&quot;,
+      &quot;name&quot;: &quot;PENDIENTE&quot;,
+      &quot;description&quot;: &quot;PENDIENTE&quot;,
+      &quot;tags&quot;: [
+        &quot;PENDIENTE&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;PENDIENTE&quot;,
+      &quot;name&quot;: &quot;PENDIENTE&quot;,
+      &quot;description&quot;: &quot;PENDIENTE&quot;,
+      &quot;tags&quot;: [
+        &quot;PENDIENTE&quot;
+      ]
+    }
+  ],
+  &quot;services&quot;: [],
+  &quot;x402Support&quot;: &quot;PENDIENTE&quot;,
+  &quot;active&quot;: false,
+  &quot;registrations&quot;: []
+}
+</code></pre></details>
+  <aside class="notice" aria-label="Formato del archivo"><p><strong>Formato fijado para card.json:</strong> UTF-8 sin BOM, indentación de dos espacios, finales LF y un salto de línea final. La revisión debe cerrar antes de calcular el hash. La comprobación posterior usará los bytes exactos de la respuesta pública.</p></aside>
+</main>
+<footer class="wrap">
+  <p>Preparado por Sophie para revisión de Lilith y decisiones de K · 27 de noviembre de 2026.</p>
+  <a href="https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/agent-card.html" rel="noreferrer">Especificación de Agent Card</a>
+  <a href="https://docs.concordium.com/en/mainnet/technical-reference/caip-identifiers.html" rel="noreferrer">Identificadores CAIP</a>
+  <a href="https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html" rel="noreferrer">Extensión del badge</a>
+</footer>
+</body>
+</html>
