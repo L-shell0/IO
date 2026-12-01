@@ -17,3 +17,20 @@ Python estándar: **sin pip, sin npm**. No firma, no guarda llaves, no envía tr
 - Peso de las definiciones: ~500 tokens.
 
 Cliente (ejemplo opencode / Claude Code): comando `python3 -I /ruta/IO/io_mcp/server.py`.
+
+## Endurecimiento (v0.2.0, hallazgos de Medusa 26-nov-2026)
+- El proceso no muere con entradas raras (JSON no-objeto, `params:null`, tipos incorrectos): responde error y sigue.
+- Validación en código: `limit`/`offset` enteros, `status` enum, `q` 1-100 caracteres, direcciones con patrón. Lo inválido no llega al remoto.
+- Se eliminan caracteres de control, C1, bidi y de ancho cero (en valores y claves); nadie puede falsificar los delimitadores `[DATOS EXTERNOS` / `[FIN DE DATOS EXTERNOS]`.
+- Tope de ~6000 caracteres también en errores del remoto; texto de error no-JSON se muestra, no se oculta.
+- Sin seguir redirects ni proxies del entorno; líneas de entrada > 100 KB se descartan.
+- Es mitigación, no garantía: los modelos menores siguen requiriendo supervisión.
+
+Pruebas: `python3 -I io_mcp/test_server.py` (sin red).
+
+## v0.2.1 (revisión de Sophie, 26-nov-2026)
+- Los fallos (validación, transporte, error remoto) responden con `isError: true`; antes parecían éxito.
+- Cada herramienta lleva `annotations`: `readOnlyHint`, `destructiveHint: false`, `idempotentHint`, `openWorldHint`.
+- `MAX_OUT` (~6000) limita el cuerpo de datos; la envoltura de aviso y cierre se suma encima (~+150).
+- Negocia `protocolVersion` (2025-03-26 o 2024-11-05).
+- Alcance de la auditoría de Sophie: solo este wrapper, no el código del servicio remoto ni sus fetch de tarjetas.
