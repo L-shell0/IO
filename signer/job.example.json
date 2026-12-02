@@ -1,0 +1,10 @@
+{
+  "id": "ejemplo-transfer",
+  "descripcion": "Ejemplo: 1 CCD de testnet de una cuenta a otra. Copiar a job.json y editar.",
+  "sender": "4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31",
+  "type": 3,
+  "payload": {
+    "amount": {"microCcdAmount": {"__bigint": "1000000"}},
+    "toAddress": {"__address": "3viXtQEuj9Q5QNRvvWDQ3vBUPZYnk5Z7eAZxxZPrcgyJwX8fWY"}
+  }
+}
