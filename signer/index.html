@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Firma · Lempyra</title>
+<style>body{background:#0b0b0d;color:#e8e8ea;font:15px/1.5 ui-monospace,monospace;max-width:760px;margin:40px auto;padding:0 16px}
+button{background:#7b2cff;color:#fff;border:0;padding:12px 20px;font:inherit;border-radius:6px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
+pre{background:#15151a;padding:12px;border-radius:6px;overflow:auto}.ok{color:#5be08b}.bad{color:#ff6b6b}.k{color:#9a9aa5}</style>
+<h2>Firma con Browser Wallet</h2><div id="est" class="k">cargando…</div><h3>Transacción</h3><pre id="res"></pre>
+<p><button id="b" disabled>Enviar a la wallet para aprobar</button></p><pre id="out"></pre>
+<script src="/ccd_payload.js"></script>
+<script>
+const $=id=>document.getElementById(id), TESTNET="4221332d34e1694168c2a0c0b3fd0f27";
+const log=(t,c)=>{$("out").innerHTML+=`<div class="${c||""}">${t}</div>`};
+const esperar=async()=>{for(let i=0;i<30&&!window.concordium;i++)await new Promise(r=>setTimeout(r,100));return window.concordium};
+(async()=>{
+ const job=await (await fetch("/job.json")).json(), w=await esperar();
+ $("res").textContent=JSON.stringify(job,null,2);
+ if(!w){$("est").innerHTML='<span class="bad">No veo window.concordium: abre esta página en el Brave con la extensión Concordium instalada.</span>';return}
+ const chain=await w.getSelectedChain?.().catch(()=>undefined);
+ $("est").innerHTML=`cadena de la wallet: <b>${chain?chain.slice(0,12)+"…":"?"}</b> · remitente esperado: <b>${job.sender}</b>`;
+ if(!chain||!chain.startsWith(TESTNET)){log("La wallet NO está en TESTNET. Cambia la red en la wallet y recarga.","bad");return}
+ $("b").disabled=false;
+ $("b").onclick=async()=>{
+  $("b").disabled=true;
+  try{
+   const cuentas=await w.requestAccounts();
+   if(!cuentas.includes(job.sender)){log(`La cuenta ${job.sender} no está conectada. Cuentas: ${cuentas.join(", ")}. Selecciónala en la wallet.`,"bad");$("b").disabled=false;return}
+   const cur=await w.getMostRecentlySelectedAccount();
+   if(cur!==job.sender){log(`La cuenta seleccionada es ${cur}; selecciona ${job.sender} en la wallet y reintenta.`,"bad");$("b").disabled=false;return}
+   log("Esperando tu aprobación en la ventana de la wallet…","k");
+   const rev=CcdPayload.rev;
+   const args=[job.sender,job.type,rev(job.payload)]; if(job.parameters!==undefined){args.push(job.parameters,job.schema,job.schemaVersion)}
+   const hash=await w.sendTransaction(...args);
+   log("Enviada. Hash: "+hash,"ok");
+   await fetch("/result",{method:"POST",body:JSON.stringify({job:job.id,hash,sender:job.sender})});
+  }catch(e){log("Error / rechazada: "+(e&&e.message||e),"bad");await fetch("/result",{method:"POST",body:JSON.stringify({job:job.id,error:String(e&&e.message||e)})});$("b").disabled=false}
+ };
+})();
+</script>
