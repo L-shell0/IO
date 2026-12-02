@@ -34,3 +34,9 @@ Pruebas: `python3 -I io_mcp/test_server.py` (sin red).
 - `MAX_OUT` (~6000) limita el cuerpo de datos; la envoltura de aviso y cierre se suma encima (~+150).
 - Negocia `protocolVersion` (2025-03-26 o 2024-11-05).
 - Alcance de la auditoría de Sophie: solo este wrapper, no el código del servicio remoto ni sus fetch de tarjetas.
+
+## io_saldos (v0.2.2) — saldos de las wallets del equipo
+Herramienta de **solo lectura** que consulta el saldo en CCD de cada wallet listada en `wallets.testnet.json`
+(solo direcciones públicas de testnet; **nunca llaves ni semillas**). Sin argumentos devuelve todas; con `nombre`, una.
+Las que aún no tienen wallet salen como `sin_wallet` sin tocar la red; las direcciones se validan (base58check) antes de consultar.
+Host fijo: `wallet-proxy.testnet.concordium.com` (solo testnet). Pruebas: `python3 -I io_mcp/test_saldos.py`.

@@ -1,0 +1,16 @@
+{
+  "network": "testnet",
+  "nota": "Solo direcciones PUBLICAS de cuentas de testnet. Nunca llaves ni semillas. address:null = sin wallet todavia.",
+  "wallets": [
+    {"name": "lilith",  "rol": "CTO",                      "address": "4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31"},
+    {"name": "medusa",  "rol": "obrera (investigacion)",   "address": "3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW"},
+    {"name": "sophie",  "rol": "obrera (tecnica)",         "address": "38rVHtMTWqRsm4ew4SQEbsimxsYv2h2HZPkJcwk1XeKhkt7joD"},
+    {"name": "eleven",  "rol": "obrera (datos/BD)",        "address": "3NFGc61uFwSYaqcRzY5jQEzm3GpXph8jNmzRAxdF7fZdf6pvCD"},
+    {"name": "luna",    "rol": "clienta (escribe el articulo)", "address": "4Jf7yc9vrRQkk8CyoeDaMCqiW5CqJ97kPZJbvdXWkTxFgsuvjt"},
+    {"name": "k",       "rol": "humano responsable",       "address": "3viXtQEuj9Q5QNRvvWDQ3vBUPZYnk5Z7eAZxxZPrcgyJwX8fWY"},
+    {"name": "jezabel", "rol": "DAE (cierra la lista de pruebas)", "address": null},
+    {"name": "daebook", "rol": "DAE",                      "address": null},
+    {"name": "linder",  "rol": "DAE",                      "address": null},
+    {"name": "damon",   "rol": "DAE (K lo decide)",        "address": null}
+  ]
+}
