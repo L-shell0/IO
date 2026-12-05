@@ -1,0 +1,5 @@
+{
+  "agents": {
+    "AGENT_NAME": { "card": "path/to/agent/card.json", "account": "ACCOUNT_ADDRESS" }
+  }
+}
