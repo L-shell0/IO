@@ -118,5 +118,17 @@
   "blocks": [
    "3be0f38aa7b19271ba42c6e3cdd85da0e61c92029d60957a7522a54fcfa4b982"
   ]
+ },
+ {
+  "sent": "2026-12-04T21:34:31",
+  "tx": "b20e2856f61ad9fb9787376dcbb139a51ee3bc7f7e84485dea35ba720b49714d",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1760,
+  "cost_ccd": 18.121205,
+  "blocks": [
+   "c57d9330abac2d9684eaf3e53c4cb27063b3a8d422d43480851326cf34a444d5"
+  ]
  }
 ]
