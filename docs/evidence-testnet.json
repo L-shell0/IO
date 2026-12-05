@@ -1,0 +1,74 @@
+[
+ {
+  "sent": "2026-12-02T14:15:42",
+  "tx": "d53298fddf8753bf4b60f05369a7b78d67dedfceefbe4e5a05395d21597c28cb",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.register",
+  "token": 1666,
+  "cost_ccd": 19.546211,
+  "blocks": [
+   "3619319890548b63c30946a3fddb6e3d8c0bad24d0b7533eec7642bb66c0adaa"
+  ]
+ },
+ {
+  "sent": "2026-12-04T19:23:00",
+  "tx": "acd46e354b81e235cf24cf38e4feea438982eea531c04b5689c2cce050138238",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1666,
+  "cost_ccd": 18.054663,
+  "blocks": [
+   "b08fe90574bd002da09ff701edd0b4156f9097be43b7ea137f19f1f656923aea"
+  ]
+ },
+ {
+  "sent": "2026-12-04T19:48:34",
+  "tx": "c54d9d5fbacc78f52d83de041b346a8634a8d250fd7bca4ddbc3f69ca7ff99fc",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "transfer",
+  "token": null,
+  "cost_ccd": 4.905489,
+  "blocks": [
+   "302b394556346d317730d3c82e6edd17af88cb2e83816c577db52028b6249c61"
+  ]
+ },
+ {
+  "sent": "2026-12-04T20:08:08",
+  "tx": "8f4aa8a2abe52bbb4c624a90c5e0b4c3d4d8e1e1dab9bfa98989b7e3ba8b0daa",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.register",
+  "token": 1757,
+  "cost_ccd": 22.815795,
+  "blocks": [
+   "7d479b1676fad87988ebef022c638476a12302f4d8ce0cae2d0514368477de0f"
+  ]
+ },
+ {
+  "sent": "2026-12-04T20:18:05",
+  "tx": "f0dd7c8cc78020bcfa5a42e2e2a1cad5741d0cbbedc90db9c55495ba127672f0",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1757,
+  "cost_ccd": 18.285973,
+  "blocks": [
+   "95eb6ed8b60bacbd7136861c67e1dda93730282aee147f3a00fc2670b1d316ff"
+  ]
+ },
+ {
+  "sent": "2026-12-04T20:23:04",
+  "tx": "5da9f08a1b3c609b5c6910e8c24a9193b9d0bbb412636ebe6efb6f8a26266e48",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.register",
+  "token": 1758,
+  "cost_ccd": 22.658918,
+  "blocks": [
+   "7b8d1b588a4ad901c8ba5f1e31855093d8b127b72383dc1738740e559624d8a9"
+  ]
+ }
+]
