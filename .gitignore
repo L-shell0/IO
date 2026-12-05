@@ -6,3 +6,7 @@ __pycache__/
 ledger/ledger.json
 signer/job.json
 signer/result.jsonl
+signer/job.json.*
+!signer/job.example.json
+tools/config.json
+tools/out/
