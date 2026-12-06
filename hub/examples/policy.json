@@ -1,0 +1,16 @@
+{
+  "killSwitch": false,
+  "wallets": {
+    "agent-a": {
+      "enabled": false,
+      "expires": "2026-12-09T00:00:00Z",
+      "assets": {
+        "CCD": { "maxPerPayment": "10000000", "maxPerDay": "25000000", "approvalAbove": "2000000" },
+        "EUDemo": { "maxPerPayment": "5000000", "maxPerDay": "10000000", "approvalAbove": "1000000" }
+      },
+      "payees": [],
+      "requirePayeeBadge": false,
+      "requireSenderBadge": false
+    }
+  }
+}

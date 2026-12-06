@@ -1,0 +1,7 @@
+{
+  "listenPort": 8787,
+  "node": { "host": "grpc.testnet.concordium.com", "port": 20000, "tls": true },
+  "dryRun": true,
+  "approvalTtlMinutes": 60,
+  "txExpiryMinutes": 5
+}

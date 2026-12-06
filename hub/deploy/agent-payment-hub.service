@@ -1,0 +1,48 @@
+[Unit]
+Description=Agent payment hub signer (Concordium testnet)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+User=iosigner
+Group=iosigner
+Environment=HUB_DATA=/var/lib/agent-payment-hub
+WorkingDirectory=/
+ExecStart=/opt/agent-payment-hub/node/bin/node /opt/agent-payment-hub/app/src/daemon.js
+Restart=on-failure
+RestartSec=15
+UMask=0077
+
+# The only writable place is the private data directory.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agent-payment-hub
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# Keys live in this process: no core dumps.
+LimitCORE=0
+# MemoryDenyWriteExecute is left off: the JavaScript JIT needs it.
+
+[Install]
+WantedBy=multi-user.target

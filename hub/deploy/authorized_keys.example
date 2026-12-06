@@ -1,0 +1,1 @@
+restrict,port-forwarding,permitopen="127.0.0.1:8787",command="/usr/sbin/nologin" ssh-ed25519 TUNNEL_PUBLIC_KEY_BASE64 agent-tunnel

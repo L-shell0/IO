@@ -1,0 +1,16 @@
+{
+  "name": "agent-payment-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Policy-enforcing local signer for AI agent payments on Concordium testnet",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@concordium/web-sdk": "12.1.0"
+  }
+}
