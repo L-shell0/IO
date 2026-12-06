@@ -130,5 +130,125 @@
   "blocks": [
    "c57d9330abac2d9684eaf3e53c4cb27063b3a8d422d43480851326cf34a444d5"
   ]
+ },
+ {
+  "sent": "2026-12-05T12:34:11",
+  "tx": "1c2c03bb474e3d0e882f35a16d475d0489d6c9253ddc363c0da08b4e1c3b3ceb",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1757,
+  "cost_ccd": 20.08328,
+  "blocks": [
+   "5a97844d08aca147e20c3c1c4953c7445fd37caf8b1ba2fb402d5910ac685cf9"
+  ]
+ },
+ {
+  "sent": "2026-12-05T12:38:02",
+  "tx": "f9bf7b99a53ff8f3f5aeb44cde342584c0d8bb4fae29f9b8169df1b026e5b063",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1758,
+  "cost_ccd": 19.911261,
+  "blocks": [
+   "312bcc578d68954903f353e327b1b1bb92a1d4248d0b762672083f9ea2298810"
+  ]
+ },
+ {
+  "sent": "2026-12-05T12:40:01",
+  "tx": "421f1f9485e9958d40f439ca6c573bbe080e30b51f650042e3a279bb90cc4f4c",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1759,
+  "cost_ccd": 19.911261,
+  "blocks": [
+   "9e5d2e17f4ec0348fda31d78804ca62f2bbe2ca47d1a91ddee0bb093ede05194"
+  ]
+ },
+ {
+  "sent": "2026-12-05T12:41:13",
+  "tx": "e349c9f3db472b9dcc30c761d93dd107d3e40119cb6421ffed85bc536b650de8",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1760,
+  "cost_ccd": 19.911261,
+  "blocks": [
+   "6176e177fe7c59dfe087bf3160c5554f41c27ae12067fab7f02b4d9d4b96faf9"
+  ]
+ },
+ {
+  "sent": "2026-12-05T12:42:44",
+  "tx": "14786e4918fc90ea2ad7f3831a7b1e14ce938b96abd4879b825bd2bd844f0be5",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.register",
+  "token": 1792,
+  "cost_ccd": 25.286871,
+  "blocks": [
+   "b573b181a4a00b5b9fb37e2370350b03784247239aaabf4f3a97e74cec194430"
+  ]
+ },
+ {
+  "sent": "2026-12-05T15:35:33",
+  "tx": "839c2f7c7669730cf3254496f8984f52dacf1f624b141cb87b2acbec98ce4399",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.register",
+  "token": 1797,
+  "cost_ccd": 24.875258,
+  "blocks": [
+   "5ee5c3d796c924fb08401300fee46b002676de19cf71d8067e850889f59b56bf"
+  ]
+ },
+ {
+  "sent": "2026-12-05T15:38:42",
+  "tx": "b9dc5360e861f5daee2a6c374ea5d422d8c29397e6814365ab79e5f725344e03",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1792,
+  "cost_ccd": 19.84324,
+  "blocks": [
+   "e450cb6eed43a48e78e60fa1d99c3b605d5d0ec748e41ea13705c666f864b205"
+  ]
+ },
+ {
+  "sent": "2026-12-05T15:42:46",
+  "tx": "6a30680b3af37a0eeb13dcbbc460a9ccf2df027ba5e46dda2e7d7cae209f9d36",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1797,
+  "cost_ccd": 19.917085,
+  "blocks": [
+   "84503643d9cb91960415ddf9175351fc08e4bc860ebbaae0ef7e2ca5675aae83"
+  ]
+ },
+ {
+  "sent": "2026-12-05T18:08:49",
+  "tx": "d7d6e1d8d236f0a1894230cbce2e61709a1044ea62fe49c08693e152918efeaf",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.register",
+  "token": 1800,
+  "cost_ccd": 24.671611,
+  "blocks": [
+   "1a5ead126e8a5e2d796cd1570f311134889afe88928040f65459c278e692e68d"
+  ]
+ },
+ {
+  "sent": "2026-12-05T19:07:36",
+  "tx": "0e68783dcefcbc2b2395b9b82e898e9b9c7f6c73a38b62eb2c020bed0913d00c",
+  "status": "finalized",
+  "outcome": "success",
+  "method": "CIS-8004.setAgentURI",
+  "token": 1800,
+  "cost_ccd": 19.560602,
+  "blocks": [
+   "15a6430caedc7baafae05006fcbe9bd906abe7f8e3d26937840a9544585cdb4d"
+  ]
  }
 ]
