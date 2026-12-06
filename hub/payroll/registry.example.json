@@ -1,0 +1,13 @@
+{
+  "treasury": "TREASURY_ACCOUNT_ADDRESS",
+  "agents": {
+    "agent-a": {
+      "account": "AGENT_ACCOUNT_ADDRESS",
+      "badgeToken": "AGENT_BADGE_TOKEN_ADDRESS",
+      "caps": {
+        "EUDemo": { "perClaim": "5000000", "perDay": "10000000" },
+        "CCD": { "perClaim": "10000000", "perDay": "20000000" }
+      }
+    }
+  }
+}
