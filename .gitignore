@@ -10,3 +10,4 @@ signer/job.json.*
 !signer/job.example.json
 tools/config.json
 tools/out/
+io_mcp/wallets.testnet.json

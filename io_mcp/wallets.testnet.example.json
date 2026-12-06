@@ -1,0 +1,21 @@
+{
+  "network": "testnet",
+  "nota": "Solo direcciones PUBLICAS de cuentas de testnet. Nunca llaves ni semillas. address:null = sin wallet todavia.",
+  "wallets": [
+    {
+      "name": "agent-a",
+      "rol": "ROLE",
+      "address": "TESTNET_ACCOUNT_ADDRESS"
+    },
+    {
+      "name": "agent-b",
+      "rol": "ROLE",
+      "address": null
+    },
+    {
+      "name": "human",
+      "rol": "responsible human",
+      "address": "TESTNET_ACCOUNT_ADDRESS"
+    }
+  ]
+}

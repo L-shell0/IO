@@ -36,7 +36,7 @@ Pruebas: `python3 -I io_mcp/test_server.py` (sin red).
 - Alcance de la auditoría de Sophie: solo este wrapper, no el código del servicio remoto ni sus fetch de tarjetas.
 
 ## io_saldos (v0.2.2) — saldos de las wallets del equipo
-Herramienta de **solo lectura** que consulta el saldo en CCD de cada wallet listada en `wallets.testnet.json`
+Herramienta de **solo lectura** que consulta el saldo en CCD de cada wallet listada en `wallets.testnet.json` (local, fuera de git: copia `wallets.testnet.example.json` y pon tus direcciones)
 (solo direcciones públicas de testnet; **nunca llaves ni semillas**). Sin argumentos devuelve todas; con `nombre`, una.
 Las que aún no tienen wallet salen como `sin_wallet` sin tocar la red; las direcciones se validan (base58check) antes de consultar.
 Host fijo: `wallet-proxy.testnet.concordium.com` (solo testnet). Pruebas: `python3 -I io_mcp/test_saldos.py`.
