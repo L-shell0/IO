@@ -1,0 +1,24 @@
+{
+  "signer": {
+    "python": "python3",
+    "connectionModule": "/path/to/private/connector.py"
+  },
+  "agents": {
+    "agente-ejemplo": {
+      "address": "REEMPLAZAR_DIRECCION_TESTNET",
+      "keySource": {
+        "entry": 1,
+        "dsn": "example_dsn",
+        "table": "SIGNING_NOTES",
+        "columns": {
+          "entry": "ENTRY_ID",
+          "agent": "AGENT_ALIAS",
+          "text": "NOTE_TEXT"
+        }
+      }
+    }
+  },
+  "destinations": {
+    "destino-ejemplo": "REEMPLAZAR_DIRECCION_TESTNET_DESTINO"
+  }
+}
