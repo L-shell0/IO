@@ -19,11 +19,14 @@ Los valores del ejemplo son ficticios. El monto se escribe en unidades humanas y
 AGENT_ID=agente-ejemplo node agent-payments/pay.mjs --para destino-ejemplo --activo CCD --monto 2.50
 AGENT_ID=agente-ejemplo node agent-payments/pay.mjs --para destino-ejemplo --activo CCD --monto 2.50 --orden orden-ejemplo-001 --enviar
 AGENT_ID=agente-ejemplo node agent-payments/pay.mjs --status HASH_DE_LA_TRANSACCION
+node agent-payments/pay.mjs --memos HASH_DE_LA_TRANSACCION
 ```
 
 La vista previa consulta la cadena. Con autorización explícita, `--enviar` exige un ID de orden estable. Reusar un ID devuelve el recibo existente si coinciden los datos. El firmante consulta solo la fila configurada para su agente, reconstruye el digest a partir de la política local aprobada, comprueba la cadena antes de firmar y solo devuelve datos públicos o una firma al pagador.
 
 La cuenta se reserva temporalmente durante la preparación. Una reserva vencida puede reemplazarse y su firmante anterior ya no puede registrar ni transmitir el pago. El hash queda registrado antes de transmitir. Ante un envío incierto, usa el hash del recibo con `--status`. El verificador comprueba el evento finalizado. Una transacción no encontrada sigue pendiente mientras no pueda probarse su vencimiento en un bloque finalizado con el nonce sin consumir. Si el nonce ya se consumió, la cuenta queda bloqueada para revisión. Con el código de salida 2, consulta el estado indicado antes de crear otra orden. Conserva `orders.sqlite3` como registro local de reconciliación.
+
+La consulta pública `--memos` lee por hash sin configuración local ni firmante. Para una transferencia finalizada, muestra la nota opcional de CCD o de un token como EUDemo, conserva los bytes en hex y muestra el valor decodificado cuando es CBOR válido o texto UTF-8 sin envoltura en CCD. Una lista vacía indica que no hay memo.
 
 ## Pruebas
 

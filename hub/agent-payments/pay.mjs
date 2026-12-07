@@ -3,12 +3,14 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkNetwork, testnetNode } from './chain.js';
+import { lookupMemos } from './memos.js';
 import { openOrders } from './orders.js';
 import { preview, reconcileHash, send } from './payment.js';
 import { dataDir, decimalUnits, loadPolicy, paymentIntent } from './policy.js';
 
 const USAGE = 'node agent-payments/pay.mjs --para ALIAS --activo CCD|EUDemo --monto N [--orden ID --enviar]\n'
-  + 'node agent-payments/pay.mjs --status HASH';
+  + 'node agent-payments/pay.mjs --status HASH\n'
+  + 'node agent-payments/pay.mjs --memos HASH';
 
 function worker(python, agentId, request) {
   const env = { ...process.env, AGENT_ID: agentId };
@@ -27,12 +29,22 @@ async function main() {
   const { values } = parseArgs({ options: {
     para: { type: 'string' }, activo: { type: 'string' }, monto: { type: 'string' },
     orden: { type: 'string' }, enviar: { type: 'boolean' }, status: { type: 'string' },
-    help: { type: 'boolean' },
+    memos: { type: 'string' }, help: { type: 'boolean' },
   } });
   if (values.help) {
     console.log(USAGE);
     return;
   }
+  if (values.memos !== undefined) {
+    if (Object.keys(values).length !== 1) throw new Error('--memos requiere solo el hash.');
+    const node = testnetNode();
+    await checkNetwork(node);
+    const result = await lookupMemos(node, values.memos);
+    console.log(JSON.stringify(result, (_, value) => typeof value === 'bigint' ? String(value) : value, 2));
+    if (result.status !== 'finalized') process.exitCode = 2;
+    return;
+  }
+
   const agentId = process.env.AGENT_ID;
   const policy = loadPolicy();
   const wallet = policy.agents.get(agentId);
