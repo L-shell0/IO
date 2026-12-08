@@ -16,9 +16,10 @@ Use a canonical Base58 account address for `wallet` and the CIS-8004 **token add
 
 The official Concordium verifier checks the registered card, the card hash, and the badge. The response includes
 the card URL, hash, HTTP status, any failed checks with remediation, and x402 buyer and seller settings for the input
-wallet. An active, valid badge owned by that wallet receives a deterministic `io:testnet:…` ID and FRIDAY connection
-details. A paid diagnosis for an ineligible badge includes the repair checklist and sets `ioId` and `friday` to null.
-The returned ID is a public identifier. FRIDAY handles its own authentication and authorization.
+wallet. An active, valid badge receives a deterministic `io:testnet:…` ID when the payer matches either its on-chain owner or its
+on-chain `agentWallet`. A paid diagnosis for an ineligible badge includes the repair checklist and sets `ioId` and `friday`
+to null. For eligible agents, `friday` describes the proposed communication service planned for mainnet. The IO ID is
+a public identifier.
 
 ## Run
 
@@ -32,14 +33,12 @@ ONBOARD_PAY_TO="<testnet-seller-wallet>" node hub/stores/onboarding/index.js
 
 The default service binds to `127.0.0.1:4021` and verifies signatures without settling. The shared x402 seller reads
 the facilitator API key from its default configurable file (`X402_API_KEY_FILE` overrides it).
-For a public deployment, put the service behind an HTTPS reverse proxy and configure:
+For the local demo, configure:
 
 | Variable | Value |
 |---|---|
 | `ONBOARD_PAY_TO` | Testnet wallet receiving the CCD. Use a receiving account dedicated to this store. |
 | `ONBOARD_PORT` | Local listening port, default 4021 |
-| `ONBOARD_URL` | Exact externally visible HTTPS endpoint ending in `/onboard` |
-| `FRIDAY_URL`, `FRIDAY_PROTOCOL` | Public FRIDAY connection endpoint and protocol supplied by the operator |
 | `SETTLE` | Set to `1` to enable settlement |
 | `ONBOARD_RECEIPTS` | Persistent SQLite receipt file, outside the repository; required for settlement |
 

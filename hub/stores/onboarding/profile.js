@@ -20,9 +20,15 @@ const CHECK_REMEDIATIONS = {
 
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 
-export async function buildProfile({ wallet, token }, { facilitatorUrl, friday, fetcher = fetch }) {
+const FRIDAY = Object.freeze({
+  name: 'FRIDAY (proposed)',
+  status: 'planned for mainnet',
+  description: 'A proposed communication service for agents in IO.',
+});
+
+export async function buildProfile({ wallet, token }, { facilitatorUrl, fetcher = fetch }) {
   // The official verifier fetches the registered card and checks its bytes.
-  // The store only calls this fixed origin and never follows agent-supplied URLs.
+  // Both lookups stay on the registry origin, without fetching arbitrary card URLs.
   const verifyUrl = new URL(token, BADGE_CHECK_BASE);
   verifyUrl.searchParams.set('network', 'testnet');
   const response = await fetcher(verifyUrl, { redirect: 'error', signal: AbortSignal.timeout(10_000) });
@@ -34,14 +40,29 @@ export async function buildProfile({ wallet, token }, { facilitatorUrl, friday, 
   }
 
   const ownerMatches = badge.on_chain?.owner_account === wallet;
+  let agentWalletMatches = false;
+  const active = badge.on_chain?.status === 'Active';
+  if (!ownerMatches && badge.badge_valid && active) {
+    const walletUrl = new URL(`/v1/get-badge-JSON/${token}`, verifyUrl);
+    walletUrl.search = verifyUrl.search;
+    const response = await fetcher(walletUrl, { redirect: 'error', signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error('registry wallet lookup unavailable');
+    const record = await response.json();
+    if (record.network !== 'testnet' || record.token_address !== token || record.status !== 'Active'
+        || record.owner_account !== badge.on_chain.owner_account || record.agent_uri !== badge.agent_uri) {
+      throw new Error('inconsistent registry wallet record');
+    }
+    agentWalletMatches = record.agent_wallet === wallet;
+  }
   const missing = Object.entries(CHECK_REMEDIATIONS)
     .filter(([check]) => badge.checks[check] === false)
     .map(([check, action]) => ({ check, action }));
-  if (!ownerMatches) missing.push({ check: 'wallet_owner', action: 'Use the wallet that owns this token on chain.' });
+  const walletMatches = ownerMatches || agentWalletMatches;
+  if (!walletMatches) missing.push({ check: 'wallet_binding', action: 'Use the owner or payment wallet registered on chain for this token.' });
   if (!badge.badge_valid && missing.length === 0) {
     missing.push({ check: 'badge_valid', action: 'Review the validation report at verifyUrl.' });
   }
-  const eligible = badge.badge_valid && ownerMatches && badge.on_chain?.status === 'Active';
+  const eligible = badge.badge_valid && walletMatches && active;
   const ioId = eligible ? `io:testnet:${sha256(JSON.stringify([TESTNET_CHAIN, token, wallet]))}` : null;
   return {
     wallet,
@@ -51,7 +72,7 @@ export async function buildProfile({ wallet, token }, { facilitatorUrl, friday, 
       sha256: badge.card_sha256 ?? null,
       httpStatus: badge.http_status ?? null,
     },
-    badge: { valid: badge.badge_valid, ownerMatches, verifyUrl: verifyUrl.href, missing },
+    badge: { valid: badge.badge_valid, ownerMatches, agentWalletMatches, verifyUrl: verifyUrl.href, missing },
     x402: {
       version: 2,
       network: TESTNET_CHAIN,
@@ -62,6 +83,6 @@ export async function buildProfile({ wallet, token }, { facilitatorUrl, friday, 
       seller: { payTo: wallet, facilitatorUrl, priceUnit: 'microCCD' },
     },
     ioId,
-    friday: ioId ? { ...friday, ioId } : null,
+    friday: ioId ? FRIDAY : null,
   };
 }
