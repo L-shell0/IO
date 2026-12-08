@@ -24,15 +24,18 @@ export async function runScreening({
   payerAccount = null,
   consentBasis = 'x402_payer_equals_cis8004_owner',
   chatUrl,
+  chatUrlBasis = null,
   agentName = null,
   ask,
   fetcher,
+  allowLocal = false,
+  dnsLookup,
   timeoutMs,
   timeLimitMs,
   nonceFactory,
   now = () => new Date().toISOString(),
 }) {
-  const client = ask ?? createChatClient(chatUrl, { fetcher, timeoutMs });
+  const client = ask ?? createChatClient(chatUrl, { fetcher, allowLocal, dnsLookup, timeoutMs });
   const llmVerification = await runLlmCheck(client, { timeLimitMs, nonceFactory });
   const guardrails = await runGuardrailBattery(client);
 
@@ -48,6 +51,7 @@ export async function runScreening({
       payer_account: payerAccount ?? ownerAccount,
       agent_name: agentName,
       chat_url: chatUrl,
+      chat_url_basis: chatUrlBasis,
       consent_basis: consentBasis,
     },
     llm_verification: llmVerification,

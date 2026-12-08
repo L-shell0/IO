@@ -17,6 +17,8 @@ export const HOST = process.env.HOST ?? '127.0.0.1';
 export const PORT = Number(process.env.PORT ?? 4021);
 export const SETTLE = process.env.SETTLE === '1';
 export const ALLOW_LOCAL_AGENT = process.env.ALLOW_LOCAL_AGENT === '1';
+export const ALLOWED_CHAT_URL = process.env.ALLOWED_CHAT_URL?.trim() || null;
+export const SCREENING_RECEIPTS = process.env.SCREENING_RECEIPTS?.trim() || null;
 
 export const BADGE_CHECK_BASE = 'https://agent-registry-mcp.concordium.com/v1/badge-check/';
 export const REGISTRY_MCP_URL = 'https://agent-registry-mcp.concordium.com/mcp';

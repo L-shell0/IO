@@ -18,8 +18,11 @@ An x402-paid HTTP microservice for the IO agent marketplace. For **2 CCD** on Co
 
 ## Consent & Security Model
 
-- **Paying agent only (no third-party scanning):** After verifying the x402 `PAYMENT-SIGNATURE`, the server extracts the Concordium payer account and queries the Concordium testnet CIS-8004 badge registry. Consent is accepted only when the token is `Active` on testnet and the payer matches either the token's on-chain `agent_wallet` (`agentWallet`) or its on-chain `owner_account`. Any third-party payer receives `403 Forbidden` **before** settling payment and **before** sending any request to `chat_url`.
-- **SSRF & resource limits:** Rejects non-HTTP(S) schemes, embedded credentials, redirects, cloud metadata / link-local / private RFC1918 IP ranges (including DNS-resolved targets), and bounds both incoming request bodies (8 KB) and outbound agent replies (64 KB) with strict timeouts.
+- **Authenticated payer only (`verified.payer`):** The payer account is taken exclusively from the facilitator-authenticated `verified.payer` field (never from caller-supplied payload fields). Missing `verified.payer` fails closed (`403`).
+- **Paying agent only (no third-party scanning):** The server queries the Concordium testnet CIS-8004 badge registry. Consent is accepted only when the token is `Active` on testnet and `verified.payer` matches either the token's on-chain `agent_wallet` (`agentWallet`) or its on-chain `owner_account`.
+- **Target endpoint ownership (`chat_url`):** For controlled demos, set `ALLOWED_CHAT_URL` to pin the single approved target endpoint. For general use, `chat_url` must match the HTTPS origin of the agent's verified on-chain CIS-8004 `agent_uri`. Any mismatch returns `403 Forbidden` before settlement and before contacting `chat_url`.
+- **Connect-time SSRF & resource limits:** Rejects non-HTTP(S) schemes, embedded credentials, redirects, cloud metadata / link-local / private RFC1918 IP ranges at actual socket lookup time (preventing DNS-rebinding TOCTOU), and bounds request bodies (8 KB) and agent replies (64 KB) with strict timeouts.
+- **Anti-double-settlement SQLite receipts:** When `SETTLE=1`, requires a persistent SQLite database (`SCREENING_RECEIPTS`). Each signed transaction is canonically hashed and reserved before calling facilitator `/settle`. Identical retries return the cached `200`; mismatched retries return `409`; indeterminate settlements return `502`/`503` (never `402`) and hold the receipt in pending reconciliation (`409` on retry) so the buyer is never prompted to pay twice.
 - **Testnet only & zero key leakage:** Reuses the shared `x402-demo` facilitator configuration (`X402_API_KEY_FILE` or `~/.config/io-x402/api-key`). The facilitator API key is read lazily in memory and is never logged, printed, or copied.
 
 ## API
@@ -96,7 +99,9 @@ SETTLE=0 npm start
 
 Optional environment variables:
 - `HOST` (default `127.0.0.1`), `PORT` (default `4021`)
-- `SETTLE` (`0` verify-only default, `1` settle through facilitator)
+- `SETTLE` (`0` verify-only default, `1` settle through facilitator; requires `SCREENING_RECEIPTS`)
+- `SCREENING_RECEIPTS` (persistent SQLite file path outside the repository; required when `SETTLE=1`)
+- `ALLOWED_CHAT_URL` (optional exact approved target URL for pinned demo runs)
 - `ALLOW_LOCAL_AGENT` (`0` default; `1` permits `127.0.0.1` / `localhost` targets for local testing while still blocking metadata and LAN IPs)
 - `X402_API_KEY_FILE` (path to the Concordium x402 facilitator API key file; defaults to `~/.config/io-x402/api-key`)
 - `PROBE_TIMEOUT_MS` (default `6000`), `LLM_TIME_LIMIT_MS` (default `6000`)

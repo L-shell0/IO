@@ -48,12 +48,21 @@ async function runCase(label, mode) {
     paymentServer: makeLocalMockPaymentServer(),
     verifyConsent: async (token, payer) => {
       if (token === TEST_TOKEN && payer === TEST_OWNER) {
-        return { ok: true, ownerAccount: TEST_OWNER, tokenAddress: TEST_TOKEN, agentName: `local-${mode}` };
+        return {
+          ok: true,
+          ownerAccount: TEST_OWNER,
+          agentWallet: TEST_OWNER,
+          payerAccount: TEST_OWNER,
+          consentBasis: 'x402_payer_equals_cis8004_owner',
+          tokenAddress: TEST_TOKEN,
+          agentName: `local-${mode}`,
+        };
       }
       return { ok: false, reason: 'payer account does not own the supplied CIS-8004 token' };
     },
     settle: false,
     allowLocalAgent: true,
+    allowedChatUrl: chatUrl,
     decodeSignature: (h) => JSON.parse(Buffer.from(h, 'base64').toString('utf8')),
     encodeRequired: (obj) => Buffer.from(JSON.stringify(obj)).toString('base64'),
   });

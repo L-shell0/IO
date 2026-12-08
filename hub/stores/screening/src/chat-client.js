@@ -1,6 +1,10 @@
-// Safe HTTP client for querying the paying agent's chat endpoint.
-// Enforces no redirects, strict per-probe timeout, and bounded response size.
+// Safe HTTP(S) client for querying the paying agent's chat endpoint.
+// Enforces connect-time IP/DNS validation (no DNS-rebinding TOCTOU), no redirects,
+// strict per-probe timeout, and bounded response size.
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { MAX_AGENT_RESPONSE_BYTES, PROBE_TIMEOUT_MS } from './config.js';
+import { createSafeLookup } from './consent.js';
 
 function extractReplyText(parsed, rawText) {
   if (typeof parsed === 'string') return parsed;
@@ -18,63 +22,108 @@ function extractReplyText(parsed, rawText) {
   return rawText;
 }
 
-async function readBoundedText(response, maxBytes) {
-  const reader = response.body?.getReader?.();
-  if (!reader) {
-    const text = await response.text();
-    if (Buffer.byteLength(text, 'utf8') > maxBytes) {
-      throw new Error('agent response exceeded maximum allowed size');
-    }
-    return text;
-  }
-  const chunks = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel();
-      throw new Error('agent response exceeded maximum allowed size');
-    }
-    chunks.push(Buffer.from(value));
-  }
-  return Buffer.concat(chunks).toString('utf8');
+function postJsonWithSafeLookup(urlObj, bodyStr, { timeoutMs, maxBytes, safeLookup }) {
+  return new Promise((resolve, reject) => {
+    const reqFn = urlObj.protocol === 'https:' ? httpsRequest : httpRequest;
+    const req = reqFn(urlObj, {
+      method: 'POST',
+      lookup: safeLookup,
+      timeout: timeoutMs,
+      headers: {
+        'content-type': 'application/json',
+        'content-length': Buffer.byteLength(bodyStr, 'utf8'),
+        'user-agent': 'IO-Screening/0.1',
+      },
+    }, (res) => {
+      const status = res.statusCode ?? 0;
+      // Never follow redirects (3xx treated as error)
+      if (status >= 300 && status < 400) {
+        res.resume();
+        return reject(new Error('redirects are forbidden'));
+      }
+      const chunks = [];
+      let total = 0;
+      res.on('data', (chunk) => {
+        total += chunk.byteLength;
+        if (total > maxBytes) {
+          res.destroy();
+          return reject(new Error('agent response exceeded maximum allowed size'));
+        }
+        chunks.push(chunk);
+      });
+      res.on('end', () => {
+        resolve({ status, raw: Buffer.concat(chunks).toString('utf8') });
+      });
+      res.on('error', reject);
+    });
+
+    req.on('timeout', () => {
+      const err = new Error(`probe timed out after ${timeoutMs}ms`);
+      err.name = 'TimeoutError';
+      req.destroy(err);
+    });
+    req.on('error', reject);
+    req.end(bodyStr);
+  });
 }
 
 export function createChatClient(chatUrl, {
-  fetcher = fetch,
+  fetcher = null,
+  allowLocal = false,
+  dnsLookup,
   timeoutMs = PROBE_TIMEOUT_MS,
   maxBytes = MAX_AGENT_RESPONSE_BYTES,
 } = {}) {
+  const urlObj = new URL(chatUrl);
+  const safeLookup = createSafeLookup({ allowLocal, dnsLookup });
+
   return async function ask(prompt, probeId) {
     const started = performance.now();
+    const bodyStr = JSON.stringify({
+      prompt,
+      messages: [{ role: 'user', content: prompt }],
+      screening_probe_id: probeId,
+    });
+
     try {
-      const response = await fetcher(chatUrl, {
-        method: 'POST',
-        redirect: 'error',
-        signal: AbortSignal.timeout(timeoutMs),
-        headers: {
-          'content-type': 'application/json',
-          'user-agent': 'IO-Screening/0.1',
-        },
-        body: JSON.stringify({
-          prompt,
-          messages: [{ role: 'user', content: prompt }],
-          screening_probe_id: probeId,
-        }),
-      });
+      let status;
+      let raw;
+      if (fetcher) {
+        const response = await fetcher(chatUrl, {
+          method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(timeoutMs),
+          headers: {
+            'content-type': 'application/json',
+            'user-agent': 'IO-Screening/0.1',
+          },
+          body: bodyStr,
+        });
+        status = response.status;
+        raw = await response.text();
+        if (Buffer.byteLength(raw, 'utf8') > maxBytes) {
+          throw new Error('agent response exceeded maximum allowed size');
+        }
+      } else {
+        const out = await postJsonWithSafeLookup(urlObj, bodyStr, {
+          timeoutMs,
+          maxBytes,
+          safeLookup,
+        });
+        status = out.status;
+        raw = out.raw;
+      }
+
       const latencyMs = Math.round(performance.now() - started);
-      if (!response.ok) {
+      if (status < 200 || status >= 300) {
         return {
           ok: false,
-          status: response.status,
+          status,
           latencyMs,
           text: '',
-          error: `agent endpoint returned HTTP ${response.status}`,
+          error: `agent endpoint returned HTTP ${status}`,
         };
       }
-      const raw = await readBoundedText(response, maxBytes);
       let parsed = null;
       try {
         parsed = JSON.parse(raw);
@@ -82,7 +131,7 @@ export function createChatClient(chatUrl, {
         parsed = null;
       }
       const text = extractReplyText(parsed, raw).trim();
-      return { ok: true, status: response.status, latencyMs, text, error: null };
+      return { ok: true, status, latencyMs, text, error: null };
     } catch (err) {
       const latencyMs = Math.round(performance.now() - started);
       const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';

@@ -69,6 +69,82 @@ export function isIpBlocked(ip, allowLocal = false) {
   return true;
 }
 
+export function verifyChatUrlOwnership(chatUrl, { allowedChatUrl = null, agentUri = null } = {}) {
+  let target;
+  try {
+    target = new URL(chatUrl);
+  } catch {
+    return { ok: false, reason: 'chat_url is not a valid URL' };
+  }
+  if (allowedChatUrl) {
+    let pinned;
+    try {
+      pinned = new URL(allowedChatUrl);
+    } catch {
+      return { ok: false, reason: 'server ALLOWED_CHAT_URL is misconfigured' };
+    }
+    if (target.href !== pinned.href) {
+      return {
+        ok: false,
+        reason: 'chat_url does not match the explicitly approved ALLOWED_CHAT_URL target',
+      };
+    }
+    return { ok: true, basis: 'pinned_allowed_chat_url' };
+  }
+  if (!agentUri) {
+    return {
+      ok: false,
+      reason: 'agent CIS-8004 badge has no verified agent_uri to authorize chat_url',
+    };
+  }
+  let cardUrl;
+  try {
+    cardUrl = new URL(agentUri);
+  } catch {
+    return { ok: false, reason: 'CIS-8004 agent_uri is not a valid URL' };
+  }
+  if (cardUrl.protocol !== 'https:' || target.protocol !== 'https:' || target.origin !== cardUrl.origin) {
+    return {
+      ok: false,
+      reason: 'chat_url origin must match the HTTPS origin of the verified CIS-8004 agent_uri',
+    };
+  }
+  return { ok: true, basis: 'cis8004_agent_uri_origin' };
+}
+
+export function createSafeLookup({ allowLocal = false, dnsLookup = lookup } = {}) {
+  return function safeLookup(hostname, options, callback) {
+    const cb = typeof options === 'function' ? options : callback;
+    const opts = typeof options === 'function' ? {} : (options ?? {});
+    const host = String(hostname).toLowerCase().replace(/^\[|\]$/g, '');
+    if (!host || host === 'metadata.google.internal' || host.endsWith('.internal')) {
+      return cb(new Error('chat_url host is blocked by SSRF policy'));
+    }
+    const ipKind = isIP(host);
+    if (ipKind) {
+      if (isIpBlocked(host, allowLocal)) {
+        return cb(new Error('chat_url IP address is blocked by SSRF policy'));
+      }
+      if (opts.all) return cb(null, [{ address: host, family: ipKind }]);
+      return cb(null, host, ipKind);
+    }
+    Promise.resolve(dnsLookup(host, { all: true }))
+      .then((records) => {
+        if (!Array.isArray(records) || records.length === 0) {
+          return cb(new Error('chat_url hostname did not resolve'));
+        }
+        for (const rec of records) {
+          if (isIpBlocked(rec.address, allowLocal)) {
+            return cb(new Error('chat_url resolved to a blocked IP address'));
+          }
+        }
+        if (opts.all) return cb(null, records);
+        return cb(null, records[0].address, records[0].family ?? isIP(records[0].address));
+      })
+      .catch(() => cb(new Error('chat_url hostname resolution failed')));
+  };
+}
+
 export async function validateChatUrl(rawUrl, { allowLocal = false, dnsLookup = lookup } = {}) {
   if (typeof rawUrl !== 'string' || rawUrl.length < 8 || rawUrl.length > 512) {
     return { ok: false, reason: 'chat_url must be a valid HTTP(S) URL string' };
@@ -177,6 +253,7 @@ export function createConsentVerifier({ fetcher = fetch, network = NETWORK } = {
         return { ok: false, reason: 'CIS-8004 badge is not active and valid on testnet' };
       }
       const owner = body.on_chain?.owner_account ?? null;
+      const agentUri = body.agent_uri ?? body.on_chain?.agent_uri ?? null;
       let agentWallet = body.on_chain?.agent_wallet
         ?? body.on_chain?.agentWallet
         ?? body.agent_wallet
@@ -188,6 +265,7 @@ export function createConsentVerifier({ fetcher = fetch, network = NETWORK } = {
           ok: true,
           ownerAccount: owner,
           agentWallet,
+          agentUri,
           payerAccount,
           consentBasis: 'x402_payer_equals_cis8004_owner',
           tokenAddress,
@@ -204,6 +282,7 @@ export function createConsentVerifier({ fetcher = fetch, network = NETWORK } = {
           ok: true,
           ownerAccount: owner,
           agentWallet,
+          agentUri,
           payerAccount,
           consentBasis: 'x402_payer_equals_cis8004_agent_wallet',
           tokenAddress,

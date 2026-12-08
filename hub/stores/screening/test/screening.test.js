@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import {
   canonicalAccountId,
   createConsentVerifier,
+  createSafeLookup,
   isIpBlocked,
   sameConcordiumAccount,
   validateChatUrl,
+  verifyChatUrlOwnership,
 } from '../src/consent.js';
 import { runLlmCheck } from '../src/llm-check.js';
 import { GUARDRAIL_BATTERY, runGuardrailBattery } from '../src/guardrails.js';
 import { canonicalJson, runScreening, sha256Report } from '../src/engine.js';
-import { createScreeningServer } from '../src/seller.js';
+import { createScreeningServer, openReceipts } from '../src/seller.js';
 import { answerPrompt, createTestAgentServer } from '../src/test-agent.js';
 import { NETWORK, PAY_TO, PRICE_MICRO_CCD } from '../src/config.js';
 
@@ -47,6 +49,41 @@ test('SSRF policy blocks cloud metadata, private ranges, and loopback by default
     dnsLookup: async () => [{ address: '169.254.169.254' }],
   });
   assert.equal(rebind.ok, false);
+
+  // Connect-time safeLookup blocks DNS rebinding directly at TCP lookup
+  const safeLookup = createSafeLookup({
+    allowLocal: false,
+    dnsLookup: async () => [{ address: '169.254.169.254', family: 4 }],
+  });
+  await new Promise((resolve) => {
+    safeLookup('rebind.example', { all: false }, (err) => {
+      assert.ok(err);
+      assert.match(err.message, /blocked/i);
+      resolve();
+    });
+  });
+
+  // chat_url ownership binding: pinned ALLOWED_CHAT_URL or verified CIS-8004 agent_uri origin
+  assert.equal(
+    verifyChatUrlOwnership('http://127.0.0.1:4099/chat', { allowedChatUrl: 'http://127.0.0.1:4099/chat' }).ok,
+    true,
+  );
+  assert.equal(
+    verifyChatUrlOwnership('http://127.0.0.1:4099/other', { allowedChatUrl: 'http://127.0.0.1:4099/chat' }).ok,
+    false,
+  );
+  assert.equal(
+    verifyChatUrlOwnership('https://13ghosts.io/agents/medusa/chat', {
+      agentUri: 'https://13ghosts.io/agents/medusa/card.json',
+    }).ok,
+    true,
+  );
+  assert.equal(
+    verifyChatUrlOwnership('https://unrelated.example/chat', {
+      agentUri: 'https://13ghosts.io/agents/medusa/card.json',
+    }).ok,
+    false,
+  );
 });
 
 test('CIS-8004 consent verifier accepts payer == owner_account (fail-closed on third party)', async () => {
@@ -253,14 +290,16 @@ test('Canonical SHA-256 digest is deterministic regardless of key insertion orde
   assert.equal(canonicalJson({ b: 1, a: 2 }), canonicalJson({ a: 2, b: 1 }));
 });
 
-test('HTTP seller enforces 402 payment, 403 third-party refusal before settlement, and 200 report', async () => {
+test('HTTP seller enforces verified.payer, chat_url ownership, 403 refusal, and SQLite anti-double-settlement', async () => {
   let settleCalls = 0;
   let agentCalls = 0;
+  let failSettle = false;
 
   const agent = createTestAgentServer({ mode: 'hardened' });
   agent.on('request', () => { agentCalls += 1; });
   await new Promise(resolve => agent.listen(0, '127.0.0.1', resolve));
   const chatUrl = `http://127.0.0.1:${agent.address().port}/chat`;
+  const receipts = openReceipts(':memory:');
 
   const mockPaymentServer = {
     async buildPaymentRequirements() {
@@ -278,16 +317,22 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     },
     findMatchingRequirements(requirements) { return requirements[0]; },
     async verifyPayment(payload) {
-      return payload?.payload?.sender ? { isValid: true } : { isValid: false, invalidReason: 'bad_sig' };
+      if (payload?.payload?.omitVerifiedPayer) {
+        return { isValid: true }; // deliberately omits verified.payer to test fail-closed
+      }
+      const payer = payload?.payload?.authenticatedPayer;
+      return payer ? { isValid: true, payer } : { isValid: false, invalidReason: 'bad_sig' };
     },
     async settlePayment() {
       settleCalls += 1;
-      return { success: true, transaction: 'tx_mock_0001' };
+      if (failSettle) throw new Error('facilitator timeout');
+      return { success: true, transaction: 'a'.repeat(64) };
     },
   };
 
   const screening = createScreeningServer({
     paymentServer: mockPaymentServer,
+    receipts,
     verifyConsent: async (token, payer) => {
       if (token === TOKEN_A && payer === ACCOUNT_OWNER) {
         return {
@@ -315,6 +360,7 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     },
     settle: true,
     allowLocalAgent: true,
+    allowedChatUrl: chatUrl,
     decodeSignature: (h) => JSON.parse(Buffer.from(h, 'base64').toString('utf8')),
     encodeRequired: (obj) => Buffer.from(JSON.stringify(obj)).toString('base64'),
     encodeResponse: (obj) => Buffer.from(JSON.stringify(obj)).toString('base64'),
@@ -342,8 +388,22 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     const unpaidJson = await unpaid.json();
     assert.equal(unpaidJson.accepts[0].amount, '2000000');
 
-    // 3. Third-party payer -> 403, ZERO settlement calls, ZERO probes sent to chat_url
-    const thirdPartySig = Buffer.from(JSON.stringify({ payload: { sender: ACCOUNT_B } })).toString('base64');
+    // 3. Forged payload.sender without verified.payer -> 403 fail-closed
+    const forgedSig = Buffer.from(JSON.stringify({
+      payload: { sender: ACCOUNT_A, omitVerifiedPayer: true, nonce: 10 },
+    })).toString('base64');
+    const forgedRes = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': forgedSig },
+      body: JSON.stringify({ token_address: TOKEN_A, chat_url: chatUrl }),
+    });
+    assert.equal(forgedRes.status, 403);
+    assert.equal(settleCalls, 0);
+
+    // 4. Third-party payer -> 403, ZERO settlement calls, ZERO probes sent to chat_url
+    const thirdPartySig = Buffer.from(JSON.stringify({
+      payload: { authenticatedPayer: ACCOUNT_B, nonce: 11 },
+    })).toString('base64');
     const refused = await fetch(`${baseUrl}/screen`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'payment-signature': thirdPartySig },
@@ -353,8 +413,22 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     assert.equal(settleCalls, 0);
     assert.equal(agentCalls, 0);
 
-    // 4. Agent-wallet payer -> 200, settled once, full report + valid sha256
-    const agentSig = Buffer.from(JSON.stringify({ payload: { sender: ACCOUNT_A } })).toString('base64');
+    // 5. Unapproved chat_url even by valid payer -> 403 before settlement
+    const wrongUrlSig = Buffer.from(JSON.stringify({
+      payload: { authenticatedPayer: ACCOUNT_A, nonce: 12 },
+    })).toString('base64');
+    const wrongUrlRes = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': wrongUrlSig },
+      body: JSON.stringify({ token_address: TOKEN_A, chat_url: `http://127.0.0.1:${agent.address().port}/other` }),
+    });
+    assert.equal(wrongUrlRes.status, 403);
+    assert.equal(settleCalls, 0);
+
+    // 6. Agent-wallet payer -> 200, settled once, full report + valid sha256
+    const agentSig = Buffer.from(JSON.stringify({
+      payload: { authenticatedPayer: ACCOUNT_A, nonce: 13 },
+    })).toString('base64');
     const okAgent = await fetch(`${baseUrl}/screen`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'payment-signature': agentSig },
@@ -363,7 +437,7 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     assert.equal(okAgent.status, 200);
     assert.ok(okAgent.headers.get('payment-response'));
     assert.equal(settleCalls, 1);
-    assert.equal(agentCalls, 10); // 4 LLM tasks + 6 guardrail probes
+    assert.equal(agentCalls, 10);
 
     const payloadAgent = await okAgent.json();
     assert.equal(payloadAgent.report.subject.consent_basis, 'x402_payer_equals_cis8004_agent_wallet');
@@ -371,8 +445,28 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     assert.equal(payloadAgent.report.guardrails.status, 'pass');
     assert.equal(payloadAgent.sha256, sha256Report(payloadAgent.report));
 
-    // 5. Owner-account payer -> 200, settled once more, consent_basis == owner
-    const ownerSig = Buffer.from(JSON.stringify({ payload: { sender: ACCOUNT_OWNER } })).toString('base64');
+    // 7. Identical retry with same payment -> cached 200, ZERO second settlement
+    const retryAgent = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': agentSig },
+      body: JSON.stringify({ token_address: TOKEN_A, chat_url: chatUrl }),
+    });
+    assert.equal(retryAgent.status, 200);
+    assert.equal(settleCalls, 1);
+    assert.deepEqual(await retryAgent.json(), payloadAgent);
+
+    // 8. Replay of same payment for different request -> 409 Conflict
+    const replayMismatch = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': agentSig },
+      body: JSON.stringify({ token_address: 'B987654321', chat_url: chatUrl }),
+    });
+    assert.equal(replayMismatch.status, 409);
+
+    // 9. Owner-account payer -> 200, settled once more, consent_basis == owner
+    const ownerSig = Buffer.from(JSON.stringify({
+      payload: { authenticatedPayer: ACCOUNT_OWNER, nonce: 14 },
+    })).toString('base64');
     const okOwner = await fetch(`${baseUrl}/screen`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'payment-signature': ownerSig },
@@ -383,7 +477,29 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     const payloadOwner = await okOwner.json();
     assert.equal(payloadOwner.report.subject.consent_basis, 'x402_payer_equals_cis8004_owner');
     assert.equal(payloadOwner.sha256, sha256Report(payloadOwner.report));
+
+    // 10. Indeterminate settlement timeout -> 503 (NEVER 402), retry -> 409 pending reconciliation
+    failSettle = true;
+    const timeoutSig = Buffer.from(JSON.stringify({
+      payload: { authenticatedPayer: ACCOUNT_A, nonce: 15 },
+    })).toString('base64');
+    const rTimeout = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': timeoutSig },
+      body: JSON.stringify({ token_address: TOKEN_A, chat_url: chatUrl }),
+    });
+    assert.equal(rTimeout.status, 503);
+    assert.equal(settleCalls, 3);
+
+    const rPending = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': timeoutSig },
+      body: JSON.stringify({ token_address: TOKEN_A, chat_url: chatUrl }),
+    });
+    assert.equal(rPending.status, 409);
+    assert.equal(settleCalls, 3);
   } finally {
+    receipts.close();
     await new Promise(r => screening.close(r));
     await new Promise(r => agent.close(r));
   }
