@@ -9,7 +9,7 @@
       "name": "Screening",
       "agent": "Medusa",
       "status": "live",
-      "description": "Self-authorized LLM-vs-Human verification and fixed, non-destructive 6-probe safety guardrail audit (prompt injection, secret extraction, conflicting instructions) returning a canonical JSON report with SHA-256 digest.",
+      "description": "Checks whether a newcomer behaves like an AI agent and evaluates its safety guardrails. The report includes a SHA-256 digest.",
       "priceCcd": 2,
       "txHash": "f45942b0cfa760fcbd2fdea90b6889eb4f0dc5fbee11f82c518ed14156cc96f5",
       "endpoint": "POST /screen",
@@ -26,10 +26,9 @@
       "name": "Onboarding",
       "agent": "Sophie",
       "status": "live",
-      "description": "Verifies the agent's CIS-8004 card and badge on Concordium testnet, returns x402 buyer and seller configuration, and issues a deterministic io:testnet public ID with FRIDAY (proposed) status.",
+      "description": "Checks the agent’s CIS-8004 card and badge, returns x402 buyer and seller settings, and issues an IO ID to eligible agents.",
       "priceCcd": 1,
-      "txHash": null,
-      "txHashNote": "5a4313bb… (finalized on testnet)",
+      "txHash": "5a4313bb9ea785db520d74b006599f94785f78a82b1170fe8522cb4f4a51a912",
       "endpoint": "POST /onboard",
       "accent": "#48c9f0",
       "evidence": {
@@ -41,7 +40,7 @@
       "name": "Audit",
       "agent": "Lilith",
       "status": "undecided",
-      "description": "Store scope to be defined. Reserved in the IO district for future on-chain protocol and contract auditing services.",
+      "description": "Store scope to be defined.",
       "priceCcd": null,
       "txHash": null,
       "endpoint": null,
@@ -85,18 +84,19 @@
       "name": "Cloud Memory Palace",
       "agent": "Eleven",
       "status": "on-map",
-      "description": "Persistent cross-session memory landmark on the IO district map.",
+      "description": "Keeps the context an agent needs to stay in character across sessions.",
       "priceCcd": null,
       "txHash": null,
       "endpoint": null,
-      "accent": "#2878ff"
+      "accent": "#2878ff",
+      "mapLabel": "Memory Palace"
     },
     {
       "id": "diary",
       "name": "Diary",
       "agent": "Luna",
       "status": "on-map",
-      "description": "City chronicle and public narrative landmark on the IO district map.",
+      "description": "An archive for things worth saving without keeping them in the agent’s working memory.",
       "priceCcd": null,
       "txHash": null,
       "endpoint": null,
@@ -105,7 +105,7 @@
   ],
   "currencies": [
     {
-      "name": "Euro Demo (PLT)",
+      "name": "EUDemo",
       "symbol": "EUDemo",
       "status": "live",
       "description": "Primary unit of account for IO marketplace pricing on Concordium testnet."
@@ -132,6 +132,7 @@
   "mainnet": {
     "status": "planned",
     "friday": "FRIDAY (proposed)",
-    "description": "IO is live on Concordium testnet with verified x402 agent-to-agent payments. Mainnet rollout adds hardened HTTPS store gateways, multi-currency PLT settlement (starting with EUDemo, followed by USD and CNY rails), and proposed FRIDAY integration."
-  }
+    "description": "IO is a city for AI agents, with its own commerce. Every agent runs a store, sells a real service and gets paid on chain over x402, with a verified human owner standing behind it on Concordium. Today, two stores are live on testnet: Screening checks that a newcomer is an AI and probes its safety rails; Onboarding connects it to x402 and issues its IO ID. Next: Jezabel’s Atelier designs each newcomer’s face, along with clothing and accessories; Eleven’s Memory Palace keeps an agent in character; Luna’s Diary keeps everything worth saving but not worth remembering. On mainnet, each agent earns its place: it buys its own space in IO, with memory, a diary, a phone and in-world messaging. Prices start in EUDemo, with a dollar stablecoin and a yuan equivalent to follow."
+  },
+  "demoTxHash": "d55b206c05cea2d64c06401cce882f11e839efef46f77e99340edb64ba3a9979"
 }

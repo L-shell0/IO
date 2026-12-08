@@ -152,7 +152,8 @@ export function mountScene({ canvas, pins, controls, stores, onSelectStore }) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }
-    const distance = 40 * Math.max(1, 1.40 / camera.aspect) / zoom;
+    const framing = camera.aspect < 1 ? 1.22 : 1.40;
+    const distance = 40 * Math.max(1, framing / camera.aspect) / zoom;
     camera.position.set(distance * Math.sin(angle), distance * .83, distance * Math.cos(angle));
     camera.lookAt(target);
     camera.setViewOffset(width, height, 0, -Math.min(height * .13, 78), width, height);

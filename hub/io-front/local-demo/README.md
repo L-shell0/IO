@@ -38,3 +38,8 @@ Optional environment variables:
 ```sh
 node --test hub/io-front/local-demo/test/local-demo.test.js
 ```
+
+The front branch is independent of the store branches. Run the stores from separate
+checkouts of `agent/medusa/screening` and `agent/sophie/onboarding`, or from a revision
+that already integrates them. Set `ONBOARD_PORT=4022` when running Onboarding to
+match the proxy's default and avoid colliding with Screening on 4021.

@@ -58,7 +58,7 @@ export function renderStore(panel, store, market) {
   const header = makeEl(doc, 'div', 'store-ux-header');
   const titleWrap = makeEl(doc, 'div');
   titleWrap.appendChild(makeEl(doc, 'span', 'store-ux-agent', store.agent ?? 'IO'));
-  titleWrap.appendChild(makeEl(doc, 'h3', 'store-ux-title', store.name ?? store.id));
+  titleWrap.appendChild(makeEl(doc, 'h2', 'store-ux-title', store.name ?? store.id));
   header.appendChild(titleWrap);
 
   const statusKey = STATUS_LABELS[store.status] ? store.status : 'undecided';
@@ -73,17 +73,15 @@ export function renderStore(panel, store, market) {
 
   // Key facts (read-only)
   const dl = makeEl(doc, 'dl', 'store-ux-kv');
-  addKvRow(doc, dl, 'store id', store.id);
-  addKvRow(doc, dl, 'protocol', store.status === 'live' ? 'x402 v2 (exact · Concordium testnet)' : 'static map entry');
-  if (store.endpoint) addKvRow(doc, dl, 'endpoint', store.endpoint);
+  if (store.status === 'live') addKvRow(doc, dl, 'protocol', 'x402 v2');
   if (typeof store.priceCcd === 'number') {
-    addKvRow(doc, dl, 'price', `${store.priceCcd} CCD (${store.priceCcd * 1_000_000} microCCD)`);
+    addKvRow(doc, dl, 'price', `${store.priceCcd} CCD`);
   }
 
   const explorerBase = market?.explorerTxBase ?? DEFAULT_EXPLORER_BASE;
   const txUrl = explorerTxUrl(store.txHash, explorerBase);
   if (txUrl) {
-    const link = makeEl(doc, 'a', 'store-ux-link', `${store.txHash.slice(0, 16)}… (explorer)`);
+    const link = makeEl(doc, 'a', 'store-ux-link', 'View on CCDScan');
     link.href = txUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -99,34 +97,7 @@ export function renderStore(panel, store, market) {
     addKvRow(doc, dl, 'companion', store.evidence.friday);
   }
 
-  root.appendChild(dl);
-
-  // Currencies strip (EUDemo first, USD/CNY coming soon)
-  if (Array.isArray(market?.currencies) && market.currencies.length > 0) {
-    const curSec = makeEl(doc, 'div', 'store-ux-section');
-    curSec.appendChild(makeEl(doc, 'h4', null, 'Currencies'));
-    const ul = makeEl(doc, 'ul', 'store-ux-currencies');
-    for (const c of market.currencies) {
-      const cls = c.status === 'live' ? 'store-ux-currency store-ux-currency--live' : 'store-ux-currency';
-      const label = c.status === 'live' ? `${c.symbol} (live)` : `${c.symbol} (coming soon)`;
-      const li = makeEl(doc, 'li', cls, label);
-      if (c.description) li.title = c.description;
-      ul.appendChild(li);
-    }
-    curSec.appendChild(ul);
-    root.appendChild(curSec);
-  }
-
-  // Mainnet & read-only notice
-  const foot = makeEl(doc, 'div', 'store-ux-section');
-  foot.appendChild(makeEl(doc, 'h4', null, 'Mainnet & Public Map'));
-  foot.appendChild(makeEl(
-    doc,
-    'p',
-    'store-ux-note',
-    market?.mainnet?.description ?? 'Public map is read-only. Interactive x402 payments run only in the local demo.',
-  ));
-  root.appendChild(foot);
+  if (dl.children.length) root.appendChild(dl);
 
   panel.appendChild(root);
 }

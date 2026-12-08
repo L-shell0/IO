@@ -1,4 +1,4 @@
-import { renderStore } from './store-ux.js';
+import { explorerTxUrl, renderStore } from './store-ux.js';
 
 const labels = { live: 'Live on testnet', undecided: 'To be defined', 'coming-soon': 'Coming next', 'on-map': 'On the map' };
 const order = ['screening', 'onboarding', 'audit', 'atelier', 'linder', 'mal', 'memory', 'diary'];
@@ -38,7 +38,10 @@ async function initialize() {
     const state = node('small', labels[store.status]);
     state.dataset.status = store.status;
     button.append(node('strong', store.name), node('small', store.agent), state);
-    button.addEventListener('click', () => selectStore(store.id, market));
+    button.addEventListener('click', event => {
+      selectStore(store.id, market);
+      if (event.detail && matchMedia('(max-width: 800px)').matches) panel.scrollIntoView({ block: 'nearest' });
+    });
     buttons.set(store.id, button);
     grid.append(button);
   }
@@ -48,6 +51,12 @@ async function initialize() {
     entry.append(node('strong', currency.name || currency.symbol),
       node('p', currency.status === 'coming-soon' ? 'Coming next' : currency.description));
     currencyList.append(entry);
+  }
+  const demoUrl = explorerTxUrl(market.demoTxHash, market.explorerTxBase);
+  if (demoUrl) {
+    const link = document.querySelector('#demo-receipt a');
+    link.href = demoUrl;
+    link.parentElement.hidden = false;
   }
   if (market.mainnet?.description) {
     document.querySelector('#mainnet').hidden = false;
