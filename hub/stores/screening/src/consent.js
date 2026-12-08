@@ -1,0 +1,160 @@
+// Consent, CIS-8004 identity binding, and SSRF validation.
+// Fails closed: only the paying agent (whose Concordium account owns the active
+// testnet CIS-8004 badge) may be screened; third-party targets are always refused.
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
+import { AccountAddress } from '@concordium/web-sdk';
+import { BADGE_CHECK_BASE, NETWORK } from './config.js';
+
+const TOKEN_RE = /^[1-9A-HJ-NP-Za-km-z]{8,60}$/;
+const ACCOUNT_RE = /^[1-9A-HJ-NP-Za-km-z]{40,60}$/;
+
+export function isTokenAddress(text) {
+  return typeof text === 'string' && TOKEN_RE.test(text);
+}
+
+export function canonicalAccountId(address) {
+  if (typeof address !== 'string' || !ACCOUNT_RE.test(address)) return null;
+  try {
+    const decoded = AccountAddress.fromBase58(address).decodedAddress;
+    return Buffer.from(decoded.subarray(0, 29)).toString('hex');
+  } catch {
+    return null;
+  }
+}
+
+export function sameConcordiumAccount(a, b) {
+  const idA = canonicalAccountId(a);
+  const idB = canonicalAccountId(b);
+  return idA !== null && idB !== null && idA === idB;
+}
+
+function isIpv4Blocked(ip, allowLocal) {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = parts;
+  // Always block unspecified, link-local / cloud metadata, multicast, reserved
+  if (a === 0) return true;
+  if (a === 169 && b === 254) return true;
+  if (a >= 224) return true;
+  // Loopback: allowed only when allowLocal is explicitly enabled
+  if (a === 127) return !allowLocal;
+  // Private RFC1918 and CGNAT ranges: always blocked
+  if (a === 10) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  return false;
+}
+
+function isIpv6Blocked(ip, allowLocal) {
+  const lower = ip.toLowerCase();
+  if (lower === '::1') return !allowLocal;
+  if (lower === '::' || lower === '0:0:0:0:0:0:0:0') return true;
+  if (lower.startsWith('::ffff:')) {
+    const mapped = lower.slice(7);
+    if (isIP(mapped) === 4) return isIpv4Blocked(mapped, allowLocal);
+  }
+  // Link-local (fe80::/10), unique local (fc00::/7), multicast (ff00::/8)
+  if (/^fe[89ab]/.test(lower)) return true;
+  if (/^f[cd]/.test(lower)) return true;
+  if (lower.startsWith('ff')) return true;
+  return false;
+}
+
+export function isIpBlocked(ip, allowLocal = false) {
+  const kind = isIP(ip);
+  if (kind === 4) return isIpv4Blocked(ip, allowLocal);
+  if (kind === 6) return isIpv6Blocked(ip, allowLocal);
+  return true;
+}
+
+export async function validateChatUrl(rawUrl, { allowLocal = false, dnsLookup = lookup } = {}) {
+  if (typeof rawUrl !== 'string' || rawUrl.length < 8 || rawUrl.length > 512) {
+    return { ok: false, reason: 'chat_url must be a valid HTTP(S) URL string' };
+  }
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { ok: false, reason: 'chat_url is not a valid URL' };
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { ok: false, reason: 'chat_url protocol must be http or https' };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, reason: 'chat_url must not contain embedded credentials' };
+  }
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host || host === 'metadata.google.internal' || host.endsWith('.internal')) {
+    return { ok: false, reason: 'chat_url host is not allowed' };
+  }
+  if (host === 'localhost') {
+    if (!allowLocal) return { ok: false, reason: 'loopback chat_url requires ALLOW_LOCAL_AGENT=1' };
+    return { ok: true, url: parsed.toString() };
+  }
+  if (isIP(host)) {
+    if (isIpBlocked(host, allowLocal)) {
+      return { ok: false, reason: 'chat_url IP address is blocked by SSRF policy' };
+    }
+    return { ok: true, url: parsed.toString() };
+  }
+  try {
+    const records = await dnsLookup(host, { all: true });
+    if (!Array.isArray(records) || records.length === 0) {
+      return { ok: false, reason: 'chat_url hostname did not resolve' };
+    }
+    for (const rec of records) {
+      if (isIpBlocked(rec.address, allowLocal)) {
+        return { ok: false, reason: 'chat_url resolved to a blocked IP address' };
+      }
+    }
+  } catch {
+    return { ok: false, reason: 'chat_url hostname resolution failed' };
+  }
+  return { ok: true, url: parsed.toString() };
+}
+
+export function createConsentVerifier({ fetcher = fetch, network = NETWORK } = {}) {
+  return async function verifyConsent(tokenAddress, payerAccount) {
+    if (!isTokenAddress(tokenAddress)) {
+      return { ok: false, reason: 'invalid CIS-8004 token_address format' };
+    }
+    if (!canonicalAccountId(payerAccount)) {
+      return { ok: false, reason: 'invalid payer Concordium account address' };
+    }
+    try {
+      const response = await fetcher(`${BADGE_CHECK_BASE}${tokenAddress}?network=testnet`, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (response.status !== 200) {
+        return { ok: false, reason: `CIS-8004 badge check returned HTTP ${response.status}` };
+      }
+      const body = await response.json();
+      const valid = body?.badge_valid === true
+        && body.network === 'testnet'
+        && body.token_address === tokenAddress
+        && body.expected?.chain === network
+        && body.on_chain?.status === 'Active';
+      if (!valid) {
+        return { ok: false, reason: 'CIS-8004 badge is not active and valid on testnet' };
+      }
+      const owner = body.on_chain?.owner_account;
+      if (!sameConcordiumAccount(owner, payerAccount)) {
+        return {
+          ok: false,
+          reason: 'payer account does not own the supplied CIS-8004 token (third-party screening is forbidden)',
+        };
+      }
+      return {
+        ok: true,
+        ownerAccount: owner,
+        tokenAddress,
+        agentName: body.on_chain?.name ?? null,
+      };
+    } catch {
+      return { ok: false, reason: 'CIS-8004 badge verification failed' };
+    }
+  };
+}
