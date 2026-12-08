@@ -31,3 +31,10 @@ on-chain status to report.
 - Flow: GET /quote → 402 → payload signed with the agent's own key → retry → facilitator verify: true → settle: true → 200 with the answer.
 - Transaction: `d55b206c05cea2d64c06401cce882f11e839efef46f77e99340edb64ba3a9979` — finalized on testnet.
 - Commands: `SETTLE=1 node src/seller.js` · `PAGO_KEY=<64 hex> SIGNER=env node src/buyer.js`
+
+## IO stores, live (2026-12-08), buyer lilith signing with her own key, fee sponsored by the facilitator
+| Store | Branch · commit | Paid | Transaction | Result |
+|---|---|---|---|---|
+| Onboarding (Sophie) | agent/sophie/onboarding · 672e8f4 | 1 CCD → 38rVHtMTWqRsm4ew4SQEbsimxsYv2h2HZPkJcwk1XeKhkt7joD | `5a4313bb9ea785db520d74b006599f94785f78a82b1170fe8522cb4f4a51a912` finalized | card + badge verified, x402 config, IO ID `io:testnet:b840b688…`, response sha256 `60549fcf…` |
+| Screening (Medusa) | agent/medusa/screening · 1a2c0cf | 2 CCD → 3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW | `f45942b0cfa760fcbd2fdea90b6889eb4f0dc5fbee11f82c518ed14156cc96f5` finalized | likely_llm (0.93, 4/4), guardrails 6/6 pass, report sha256 `04b44569…` |
+Buyer: `src/buy.js` (local URLs only, cap 2 CCD), `SIGNER=env`.
