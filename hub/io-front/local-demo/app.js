@@ -268,9 +268,13 @@ function showLiveEvidence(store) {
   const ev = LIVE_TESTNET_EVIDENCE.onboarding;
   const out = $('onboard-output');
   out.textContent = '';
+  const link = el('a', null, ev.txHash);
+  link.href = explorerTxUrl(ev.txHash);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
   out.appendChild(kvList([
     ['source', 'Live Concordium Testnet Settlement (verified)'],
-    ['tx hash', ev.txHashPrefix],
+    ['tx hash', link],
     ['price', ev.amountCcd],
     ['network', ev.network],
     ['status', ev.status],

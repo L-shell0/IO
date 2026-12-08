@@ -148,8 +148,12 @@ test('public-map market.json matches agreed 8-store schema, order, statuses, and
   assert.equal(market.mainnet.friday, 'FRIDAY (proposed)');
 
   const screening = market.stores[0];
+  const onboarding = market.stores[1];
   assert.equal(screening.priceCcd, 2);
+  assert.equal(onboarding.priceCcd, 1);
   assert.ok(publicExplorerTxUrl(screening.txHash)?.includes(screening.txHash));
+  assert.ok(publicExplorerTxUrl(onboarding.txHash)?.includes(onboarding.txHash));
+  assert.ok(publicExplorerTxUrl(market.mainnet.x402DemoTxHash)?.includes(market.mainnet.x402DemoTxHash));
 });
 
 test('public-map store-ux.js is strictly read-only (no fetch/innerHTML) and exports renderStore', () => {

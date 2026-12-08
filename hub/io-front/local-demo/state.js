@@ -113,10 +113,14 @@ export const LIVE_TESTNET_EVIDENCE = Object.freeze({
     sha256Prefix: '04b44569…',
   },
   onboarding: {
-    txHashPrefix: '5a4313bb…',
+    txHash: '5a4313bb9ea785db520d74b006599f94785f78a82b1170fe8522cb4f4a51a912',
     amountCcd: '1 CCD',
     network: 'ccd:4221332d34e1694168c2a0c0b3fd0f27',
     status: 'Finalized on Concordium testnet',
     friday: 'FRIDAY (proposed)',
+  },
+  x402Demo: {
+    txHash: 'd55b206c05cea2d64c06401cce882f11e839efef46f77e99340edb64ba3a9979',
+    amountCcd: '1 CCD',
   },
 });
