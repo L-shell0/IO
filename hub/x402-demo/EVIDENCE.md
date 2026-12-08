@@ -1,0 +1,33 @@
+# Evidence
+
+## Live transaction
+
+None. No live payment was made (0 of 3 used). Reason: the existing signer cannot produce the sender signature
+for an x402 V1 sponsored transaction (see README, "Blocker"). There is therefore no tx hash, block hash or
+on-chain status to report.
+
+## What was verified (dry-run, no funds moved)
+
+- Facilitator `GET /supported` with `x-api-key`: x402Version 2, scheme `exact`, network
+  `ccd:4221332d34e1694168c2a0c0b3fd0f27`, feePayer `3U1m4EhpixbWB3d4qqNZkTzapzcWFjVobwkV1kEyLjiQFGGrS1`.
+- Seller (verify-only) returned a correct 402: scheme exact, amount 1000000, asset CCD, payTo
+  `3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW`, feePayer as above.
+- Buyer (`SIGNER=ephemeral`, sender `4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31`) fetched the nonce from the
+  testnet node, built and signed a V1 sponsored payload and retried; facilitator `/verify` answered
+  `invalid_sender_signature` (expected with a throwaway key).
+- `SIGNER=staff` fails with an explicit message that the existing signer cannot sign the V1 digest.
+- `npm test` in hub: 42 pass, 0 fail.
+
+## Commands
+
+    cd x402-demo && npm install --ignore-scripts
+    SETTLE=0 node src/seller.js
+    node src/buyer.js                 # dry-run, ephemeral key
+    SIGNER=staff node src/buyer.js    # shows the blocker
+    (cd .. && npm test)
+
+## Live run (2026-12-08, signer from environment)
+- x402 payment, 1 CCD, payer lilith `4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31` → payTo medusa `3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW`, fee sponsored by the facilitator (`3U1m4EhpixbWB3d4qqNZkTzapzcWFjVobwkV1kEyLjiQFGGrS1`).
+- Flow: GET /quote → 402 → payload signed with the agent's own key → retry → facilitator verify: true → settle: true → 200 with the answer.
+- Transaction: `d55b206c05cea2d64c06401cce882f11e839efef46f77e99340edb64ba3a9979` — finalized on testnet.
+- Commands: `SETTLE=1 node src/seller.js` · `PAGO_KEY=<64 hex> SIGNER=env node src/buyer.js`
