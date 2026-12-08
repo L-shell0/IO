@@ -1,0 +1,144 @@
+/* Read-only Store UX panel styles for IO Public Map (relative static asset). */
+
+.store-ux {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #e6edf5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.store-ux-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(142, 160, 181, 0.22);
+}
+
+.store-ux-agent {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8ea0b5;
+}
+
+.store-ux-title {
+  margin: 2px 0 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #f3f7fc;
+}
+
+.store-ux-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid rgba(142, 160, 181, 0.35);
+  background: rgba(15, 20, 28, 0.78);
+  white-space: nowrap;
+}
+
+.store-ux-badge--live {
+  border-color: #3cc878;
+  color: #3cc878;
+}
+
+.store-ux-badge--coming-soon {
+  border-color: #b030ff;
+  color: #d699ff;
+}
+
+.store-ux-badge--on-map {
+  border-color: #48c9f0;
+  color: #7cdbf7;
+}
+
+.store-ux-badge--undecided {
+  border-color: #6b7c93;
+  color: #9fb0c4;
+}
+
+.store-ux-desc {
+  margin: 0;
+  color: #c5d2e0;
+}
+
+.store-ux-kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(11, 15, 20, 0.68);
+  border: 1px solid rgba(142, 160, 181, 0.18);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+.store-ux-kv dt {
+  color: #8ea0b5;
+}
+
+.store-ux-kv dd {
+  margin: 0;
+  word-break: break-all;
+  color: #e6edf5;
+}
+
+.store-ux-link {
+  color: #48c9f0;
+  text-decoration: underline;
+}
+
+.store-ux-section {
+  padding-top: 8px;
+  border-top: 1px solid rgba(142, 160, 181, 0.18);
+}
+
+.store-ux-section h4 {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8ea0b5;
+}
+
+.store-ux-currencies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.store-ux-currency {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  background: rgba(15, 20, 28, 0.85);
+  border: 1px solid rgba(142, 160, 181, 0.25);
+  color: #dbe6f2;
+}
+
+.store-ux-currency--live {
+  border-color: rgba(60, 200, 120, 0.6);
+  color: #86ebb0;
+}
+
+.store-ux-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #95a7bc;
+}

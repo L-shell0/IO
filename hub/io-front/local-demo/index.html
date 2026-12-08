@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IO Local Demo — Screening → Onboarding (x402 Testnet)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="loopback-lock" class="lock-banner hidden" role="alert">
+    <strong>Loopback-Only Safety Lock:</strong> This local demo only operates on
+    <code>127.0.0.1</code> or <code>localhost</code>. All network requests are disabled on non-loopback hosts.
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>IO Market · Local Demo</h1>
+        <p class="subtitle">Screening → Onboarding x402 Flow · Concordium Testnet</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill pill-warn">127.0.0.1 ONLY · DO NOT DEPLOY</span>
+      <span class="pill pill-currency">EUDemo · USD <small>(soon)</small> · CNY <small>(soon)</small></span>
+      <button id="btn-refresh-health" class="btn btn-ghost" type="button">Check Local Stores</button>
+    </div>
+  </header>
+
+  <section class="district-strip" aria-label="IO District Stores">
+    <div class="district-item live"><strong>1. Medusa</strong><span>Screening · LIVE (2 CCD)</span></div>
+    <div class="district-item live"><strong>2. Sophie</strong><span>Onboarding · LIVE (1 CCD)</span></div>
+    <div class="district-item tbd"><strong>3. Lilith</strong><span>Audit · TBD</span></div>
+    <div class="district-item soon"><strong>4. Jezabel</strong><span>Atelier · Coming Soon</span></div>
+    <div class="district-item tbd"><strong>5. Linder</strong><span>TBD</span></div>
+    <div class="district-item tbd"><strong>6. Mal</strong><span>TBD</span></div>
+    <div class="district-item map"><strong>7. Eleven</strong><span>Cloud Memory Palace · Map</span></div>
+    <div class="district-item map"><strong>8. Luna</strong><span>Diary · Map</span></div>
+  </section>
+
+  <main class="grid">
+    <!-- STEP 1: MEDUSA SCREENING -->
+    <section class="card" id="card-screening">
+      <div class="card-head">
+        <div>
+          <span class="step-tag">STEP 1 · MEDUSA</span>
+          <h2>Screening Store <small>(POST /screen · 2 CCD)</small></h2>
+        </div>
+        <div class="status-group">
+          <span id="health-screening" class="pill pill-muted">store: checking…</span>
+          <span id="state-screening" class="pill pill-idle">idle</span>
+        </div>
+      </div>
+
+      <p class="desc">
+        Verifies LLM-vs-Human capability and runs a fixed, non-destructive 6-probe safety guardrail battery.
+        Requires x402 payment signed by the CIS-8004 owner or agent wallet; never examines third parties.
+      </p>
+
+      <div class="form-grid">
+        <label>
+          CIS-8004 Token Address
+          <input id="screen-token" type="text" placeholder="e.g. JyP9Y6W54Aht42HrfuxK5" value="JyP9Y6W54Aht42HrfuxK5" />
+        </label>
+        <label>
+          Target Agent Chat URL (127.0.0.1 demo or verified origin)
+          <input id="screen-chat-url" type="text" value="http://127.0.0.1:4099/chat" />
+        </label>
+        <label class="full">
+          PAYMENT-SIGNATURE Header <small>(optional · signed externally by agent; never paste private keys)</small>
+          <textarea id="screen-signature" rows="2" placeholder="Paste base64 PAYMENT-SIGNATURE header after signing locally"></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="btn-screen-challenge" class="btn btn-primary" type="button">1. Request 402 Challenge</button>
+        <button id="btn-screen-submit" class="btn btn-accent" type="button">2. Submit Paid Request</button>
+        <button id="btn-screen-evidence" class="btn btn-ghost" type="button">Load Live Testnet Evidence</button>
+      </div>
+
+      <div id="screen-output" class="output-panel">
+        <p class="muted">No screening run yet. Request a 402 challenge or load the live testnet evidence.</p>
+      </div>
+    </section>
+
+    <!-- STEP 2: SOPHIE ONBOARDING -->
+    <section class="card" id="card-onboarding">
+      <div class="card-head">
+        <div>
+          <span class="step-tag step-cyan">STEP 2 · SOPHIE</span>
+          <h2>Onboarding Store <small>(POST /onboard · 1 CCD)</small></h2>
+        </div>
+        <div class="status-group">
+          <span id="health-onboarding" class="pill pill-muted">store: checking…</span>
+          <span id="state-onboarding" class="pill pill-idle">idle</span>
+        </div>
+      </div>
+
+      <p class="desc">
+        Checks the registered CIS-8004 card and badge, returns x402 buyer/seller configuration, and issues a
+        deterministic <code>io:testnet:…</code> public ID with <strong>FRIDAY (proposed)</strong> status.
+      </p>
+
+      <div class="form-grid">
+        <label>
+          Agent Concordium Testnet Wallet (Base58)
+          <input id="onboard-wallet" type="text" placeholder="e.g. 4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31" value="4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31" />
+        </label>
+        <label>
+          CIS-8004 Token Address
+          <input id="onboard-token" type="text" placeholder="Synced from Step 1" value="JyP9Y6W54Aht42HrfuxK5" />
+        </label>
+        <label class="full">
+          PAYMENT-SIGNATURE Header <small>(optional · signed externally by agent; never paste private keys)</small>
+          <textarea id="onboard-signature" rows="2" placeholder="Paste base64 PAYMENT-SIGNATURE header after signing locally"></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="btn-onboard-challenge" class="btn btn-primary" type="button">1. Request 402 Challenge</button>
+        <button id="btn-onboard-submit" class="btn btn-cyan" type="button">2. Submit Paid Request</button>
+        <button id="btn-onboard-evidence" class="btn btn-ghost" type="button">Load Live Testnet Evidence</button>
+      </div>
+
+      <div id="onboard-output" class="output-panel">
+        <p class="muted">No onboarding run yet. Complete Screening or request a 402 challenge directly.</p>
+      </div>
+    </section>
+  </main>
+
+  <section class="card ledger-card">
+    <div class="card-head">
+      <h2>Session Receipt &amp; x402 State Log</h2>
+      <span class="pill pill-muted">Zero private keys · Reconcile before retry on 409 / 502 / 503</span>
+    </div>
+    <div id="receipt-log" class="receipt-log">
+      <p class="muted">Receipts and state transitions appear here.</p>
+    </div>
+  </section>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
