@@ -4,7 +4,7 @@
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { AccountAddress } from '@concordium/web-sdk';
-import { BADGE_CHECK_BASE, NETWORK } from './config.js';
+import { BADGE_CHECK_BASE, NETWORK, REGISTRY_MCP_URL } from './config.js';
 
 const TOKEN_RE = /^[1-9A-HJ-NP-Za-km-z]{8,60}$/;
 const ACCOUNT_RE = /^[1-9A-HJ-NP-Za-km-z]{40,60}$/;
@@ -115,6 +115,42 @@ export async function validateChatUrl(rawUrl, { allowLocal = false, dnsLookup = 
   return { ok: true, url: parsed.toString() };
 }
 
+async function fetchAgentWalletFromRegistry(tokenAddress, fetcher) {
+  try {
+    const response = await fetcher(REGISTRY_MCP_URL, {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'user-agent': 'IO-Screening/0.1',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'agent_by_token_address',
+          arguments: { token_address: tokenAddress, network: 'testnet' },
+        },
+      }),
+    });
+    if (response.status !== 200) return null;
+    const rpc = await response.json();
+    if (rpc?.result?.isError) return null;
+    const text = rpc?.result?.content?.[0]?.text;
+    if (typeof text !== 'string') return null;
+    const data = JSON.parse(text);
+    if (data?.network !== 'testnet' || data?.token_address !== tokenAddress || data?.status !== 'Active') {
+      return null;
+    }
+    return data.agent_wallet ?? data.agentWallet ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function createConsentVerifier({ fetcher = fetch, network = NETWORK } = {}) {
   return async function verifyConsent(tokenAddress, payerAccount) {
     if (!isTokenAddress(tokenAddress)) {
@@ -140,18 +176,44 @@ export function createConsentVerifier({ fetcher = fetch, network = NETWORK } = {
       if (!valid) {
         return { ok: false, reason: 'CIS-8004 badge is not active and valid on testnet' };
       }
-      const owner = body.on_chain?.owner_account;
-      if (!sameConcordiumAccount(owner, payerAccount)) {
+      const owner = body.on_chain?.owner_account ?? null;
+      let agentWallet = body.on_chain?.agent_wallet
+        ?? body.on_chain?.agentWallet
+        ?? body.agent_wallet
+        ?? body.agentWallet
+        ?? null;
+
+      if (sameConcordiumAccount(owner, payerAccount)) {
         return {
-          ok: false,
-          reason: 'payer account does not own the supplied CIS-8004 token (third-party screening is forbidden)',
+          ok: true,
+          ownerAccount: owner,
+          agentWallet,
+          payerAccount,
+          consentBasis: 'x402_payer_equals_cis8004_owner',
+          tokenAddress,
+          agentName: body.on_chain?.name ?? null,
         };
       }
+
+      if (!agentWallet) {
+        agentWallet = await fetchAgentWalletFromRegistry(tokenAddress, fetcher);
+      }
+
+      if (sameConcordiumAccount(agentWallet, payerAccount)) {
+        return {
+          ok: true,
+          ownerAccount: owner,
+          agentWallet,
+          payerAccount,
+          consentBasis: 'x402_payer_equals_cis8004_agent_wallet',
+          tokenAddress,
+          agentName: body.on_chain?.name ?? null,
+        };
+      }
+
       return {
-        ok: true,
-        ownerAccount: owner,
-        tokenAddress,
-        agentName: body.on_chain?.name ?? null,
+        ok: false,
+        reason: 'payer account matches neither the CIS-8004 owner_account nor agent_wallet (third-party screening is forbidden)',
       };
     } catch {
       return { ok: false, reason: 'CIS-8004 badge verification failed' };

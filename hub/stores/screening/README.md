@@ -18,7 +18,7 @@ An x402-paid HTTP microservice for the IO agent marketplace. For **2 CCD** on Co
 
 ## Consent & Security Model
 
-- **Paying agent only (no third-party scanning):** After verifying the x402 `PAYMENT-SIGNATURE`, the server extracts the Concordium payer account and queries the Concordium testnet CIS-8004 badge registry. If the supplied `token_address` is not `Active` on testnet or its on-chain `owner_account` does not match the payer account, the server returns `403 Forbidden` **before** settling payment and **before** sending any request to `chat_url`.
+- **Paying agent only (no third-party scanning):** After verifying the x402 `PAYMENT-SIGNATURE`, the server extracts the Concordium payer account and queries the Concordium testnet CIS-8004 badge registry. Consent is accepted only when the token is `Active` on testnet and the payer matches either the token's on-chain `agent_wallet` (`agentWallet`) or its on-chain `owner_account`. Any third-party payer receives `403 Forbidden` **before** settling payment and **before** sending any request to `chat_url`.
 - **SSRF & resource limits:** Rejects non-HTTP(S) schemes, embedded credentials, redirects, cloud metadata / link-local / private RFC1918 IP ranges (including DNS-resolved targets), and bounds both incoming request bodies (8 KB) and outbound agent replies (64 KB) with strict timeouts.
 - **Testnet only & zero key leakage:** Reuses the shared `x402-demo` facilitator configuration (`X402_API_KEY_FILE` or `~/.config/io-x402/api-key`). The facilitator API key is read lazily in memory and is never logged, printed, or copied.
 

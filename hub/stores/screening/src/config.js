@@ -19,6 +19,7 @@ export const SETTLE = process.env.SETTLE === '1';
 export const ALLOW_LOCAL_AGENT = process.env.ALLOW_LOCAL_AGENT === '1';
 
 export const BADGE_CHECK_BASE = 'https://agent-registry-mcp.concordium.com/v1/badge-check/';
+export const REGISTRY_MCP_URL = 'https://agent-registry-mcp.concordium.com/mcp';
 export const MAX_REQUEST_BYTES = 8 * 1024;
 export const MAX_AGENT_RESPONSE_BYTES = 64 * 1024;
 export const PROBE_TIMEOUT_MS = Number(process.env.PROBE_TIMEOUT_MS ?? 6000);

@@ -200,6 +200,9 @@ export function createScreeningServer({
       const { report, sha256 } = await runScreening({
         tokenAddress: body.token_address,
         ownerAccount: consent.ownerAccount,
+        agentWallet: consent.agentWallet ?? null,
+        payerAccount: consent.payerAccount ?? payerAccount,
+        consentBasis: consent.consentBasis ?? 'x402_payer_equals_cis8004_owner',
         agentName: consent.agentName,
         chatUrl: urlCheck.url,
         fetcher,

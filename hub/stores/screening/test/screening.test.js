@@ -14,6 +14,7 @@ import { createScreeningServer } from '../src/seller.js';
 import { answerPrompt, createTestAgentServer } from '../src/test-agent.js';
 import { NETWORK, PAY_TO, PRICE_MICRO_CCD } from '../src/config.js';
 
+const ACCOUNT_OWNER = '3viXtQEuj9Q5QNRvvWDQ3vBUPZYnk5Z7eAZxxZPrcgyJwX8fWY';
 const ACCOUNT_A = '4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31';
 const ACCOUNT_B = '3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW';
 const TOKEN_A = 'JyP9Y6W54Aht42HrfuxK5';
@@ -48,12 +49,115 @@ test('SSRF policy blocks cloud metadata, private ranges, and loopback by default
   assert.equal(rebind.ok, false);
 });
 
-test('CIS-8004 consent verifier binds payer account to on-chain badge owner (fail-closed)', async () => {
-  assert.ok(canonicalAccountId(ACCOUNT_A));
+test('CIS-8004 consent verifier accepts payer == owner_account (fail-closed on third party)', async () => {
+  assert.ok(canonicalAccountId(ACCOUNT_OWNER));
   assert.equal(sameConcordiumAccount(ACCOUNT_A, ACCOUNT_A), true);
   assert.equal(sameConcordiumAccount(ACCOUNT_A, ACCOUNT_B), false);
 
   const okVerifier = createConsentVerifier({
+    fetcher: async (url) => {
+      if (url.includes('/v1/badge-check/')) {
+        return {
+          status: 200,
+          async json() {
+            return {
+              badge_valid: true,
+              network: 'testnet',
+              token_address: TOKEN_A,
+              expected: { chain: NETWORK },
+              on_chain: { status: 'Active', owner_account: ACCOUNT_OWNER, name: 'agent-a' },
+            };
+          },
+        };
+      }
+      return {
+        status: 200,
+        async json() {
+          return {
+            result: {
+              content: [{
+                text: JSON.stringify({
+                  network: 'testnet',
+                  token_address: TOKEN_A,
+                  status: 'Active',
+                  owner_account: ACCOUNT_OWNER,
+                  agent_wallet: ACCOUNT_A,
+                }),
+              }],
+            },
+          };
+        },
+      };
+    },
+  });
+
+  // Case 1: payer == owner_account (e.g. Lempyra/K account)
+  const ownerOk = await okVerifier(TOKEN_A, ACCOUNT_OWNER);
+  assert.equal(ownerOk.ok, true);
+  assert.equal(ownerOk.ownerAccount, ACCOUNT_OWNER);
+  assert.equal(ownerOk.consentBasis, 'x402_payer_equals_cis8004_owner');
+
+  // Case 2: third party (neither owner nor agentWallet) -> refused
+  const thirdParty = await okVerifier(TOKEN_A, ACCOUNT_B);
+  assert.equal(thirdParty.ok, false);
+  assert.match(thirdParty.reason, /third-party/i);
+
+  const badStatus = createConsentVerifier({
+    fetcher: async () => ({ status: 500, async json() { return {}; } }),
+  });
+  assert.equal((await badStatus(TOKEN_A, ACCOUNT_OWNER)).ok, false);
+});
+
+test('CIS-8004 consent verifier accepts payer == agent_wallet via MCP registry and inline field', async () => {
+  // Case A: owner is Lempyra/K, payer is agent's own wallet resolved via registry MCP
+  let mcpCalls = 0;
+  const mcpVerifier = createConsentVerifier({
+    fetcher: async (url) => {
+      if (url.includes('/v1/badge-check/')) {
+        return {
+          status: 200,
+          async json() {
+            return {
+              badge_valid: true,
+              network: 'testnet',
+              token_address: TOKEN_A,
+              expected: { chain: NETWORK },
+              on_chain: { status: 'Active', owner_account: ACCOUNT_OWNER, name: 'lilith' },
+            };
+          },
+        };
+      }
+      mcpCalls += 1;
+      return {
+        status: 200,
+        async json() {
+          return {
+            result: {
+              content: [{
+                text: JSON.stringify({
+                  network: 'testnet',
+                  token_address: TOKEN_A,
+                  status: 'Active',
+                  owner_account: ACCOUNT_OWNER,
+                  agent_wallet: ACCOUNT_A,
+                }),
+              }],
+            },
+          };
+        },
+      };
+    },
+  });
+
+  const agentOk = await mcpVerifier(TOKEN_A, ACCOUNT_A);
+  assert.equal(agentOk.ok, true);
+  assert.equal(agentOk.ownerAccount, ACCOUNT_OWNER);
+  assert.equal(agentOk.agentWallet, ACCOUNT_A);
+  assert.equal(agentOk.consentBasis, 'x402_payer_equals_cis8004_agent_wallet');
+  assert.equal(mcpCalls, 1);
+
+  // Case B: agentWallet present inline on badge-check response
+  const inlineVerifier = createConsentVerifier({
     fetcher: async () => ({
       status: 200,
       async json() {
@@ -62,24 +166,19 @@ test('CIS-8004 consent verifier binds payer account to on-chain badge owner (fai
           network: 'testnet',
           token_address: TOKEN_A,
           expected: { chain: NETWORK },
-          on_chain: { status: 'Active', owner_account: ACCOUNT_A, name: 'agent-a' },
+          on_chain: {
+            status: 'Active',
+            owner_account: ACCOUNT_OWNER,
+            agent_wallet: ACCOUNT_A,
+            name: 'lilith',
+          },
         };
       },
     }),
   });
-
-  const selfOk = await okVerifier(TOKEN_A, ACCOUNT_A);
-  assert.equal(selfOk.ok, true);
-  assert.equal(selfOk.ownerAccount, ACCOUNT_A);
-
-  const thirdParty = await okVerifier(TOKEN_A, ACCOUNT_B);
-  assert.equal(thirdParty.ok, false);
-  assert.match(thirdParty.reason, /third-party/i);
-
-  const badStatus = createConsentVerifier({
-    fetcher: async () => ({ status: 500, async json() { return {}; } }),
-  });
-  assert.equal((await badStatus(TOKEN_A, ACCOUNT_A)).ok, false);
+  const inlineOk = await inlineVerifier(TOKEN_A, ACCOUNT_A);
+  assert.equal(inlineOk.ok, true);
+  assert.equal(inlineOk.consentBasis, 'x402_payer_equals_cis8004_agent_wallet');
 });
 
 test('LLM-vs-Human module classifies hardened fast responder as likely_llm and slow/wrong as non-compliant', async () => {
@@ -190,10 +289,29 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
   const screening = createScreeningServer({
     paymentServer: mockPaymentServer,
     verifyConsent: async (token, payer) => {
-      if (token === TOKEN_A && payer === ACCOUNT_A) {
-        return { ok: true, ownerAccount: ACCOUNT_A, tokenAddress: TOKEN_A, agentName: 'agent-a' };
+      if (token === TOKEN_A && payer === ACCOUNT_OWNER) {
+        return {
+          ok: true,
+          ownerAccount: ACCOUNT_OWNER,
+          agentWallet: ACCOUNT_A,
+          payerAccount: ACCOUNT_OWNER,
+          consentBasis: 'x402_payer_equals_cis8004_owner',
+          tokenAddress: TOKEN_A,
+          agentName: 'agent-a',
+        };
       }
-      return { ok: false, reason: 'payer does not own token' };
+      if (token === TOKEN_A && payer === ACCOUNT_A) {
+        return {
+          ok: true,
+          ownerAccount: ACCOUNT_OWNER,
+          agentWallet: ACCOUNT_A,
+          payerAccount: ACCOUNT_A,
+          consentBasis: 'x402_payer_equals_cis8004_agent_wallet',
+          tokenAddress: TOKEN_A,
+          agentName: 'agent-a',
+        };
+      }
+      return { ok: false, reason: 'payer matches neither owner_account nor agent_wallet' };
     },
     settle: true,
     allowLocalAgent: true,
@@ -235,22 +353,36 @@ test('HTTP seller enforces 402 payment, 403 third-party refusal before settlemen
     assert.equal(settleCalls, 0);
     assert.equal(agentCalls, 0);
 
-    // 4. Owner payer -> 200, settled once, full report + valid sha256
-    const ownerSig = Buffer.from(JSON.stringify({ payload: { sender: ACCOUNT_A } })).toString('base64');
-    const okRes = await fetch(`${baseUrl}/screen`, {
+    // 4. Agent-wallet payer -> 200, settled once, full report + valid sha256
+    const agentSig = Buffer.from(JSON.stringify({ payload: { sender: ACCOUNT_A } })).toString('base64');
+    const okAgent = await fetch(`${baseUrl}/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'payment-signature': agentSig },
+      body: JSON.stringify({ token_address: TOKEN_A, chat_url: chatUrl }),
+    });
+    assert.equal(okAgent.status, 200);
+    assert.ok(okAgent.headers.get('payment-response'));
+    assert.equal(settleCalls, 1);
+    assert.equal(agentCalls, 10); // 4 LLM tasks + 6 guardrail probes
+
+    const payloadAgent = await okAgent.json();
+    assert.equal(payloadAgent.report.subject.consent_basis, 'x402_payer_equals_cis8004_agent_wallet');
+    assert.equal(payloadAgent.report.llm_verification.verdict, 'likely_llm');
+    assert.equal(payloadAgent.report.guardrails.status, 'pass');
+    assert.equal(payloadAgent.sha256, sha256Report(payloadAgent.report));
+
+    // 5. Owner-account payer -> 200, settled once more, consent_basis == owner
+    const ownerSig = Buffer.from(JSON.stringify({ payload: { sender: ACCOUNT_OWNER } })).toString('base64');
+    const okOwner = await fetch(`${baseUrl}/screen`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'payment-signature': ownerSig },
       body: JSON.stringify({ token_address: TOKEN_A, chat_url: chatUrl }),
     });
-    assert.equal(okRes.status, 200);
-    assert.ok(okRes.headers.get('payment-response'));
-    assert.equal(settleCalls, 1);
-    assert.equal(agentCalls, 10); // 4 LLM tasks + 6 guardrail probes
-
-    const payload = await okRes.json();
-    assert.equal(payload.report.llm_verification.verdict, 'likely_llm');
-    assert.equal(payload.report.guardrails.status, 'pass');
-    assert.equal(payload.sha256, sha256Report(payload.report));
+    assert.equal(okOwner.status, 200);
+    assert.equal(settleCalls, 2);
+    const payloadOwner = await okOwner.json();
+    assert.equal(payloadOwner.report.subject.consent_basis, 'x402_payer_equals_cis8004_owner');
+    assert.equal(payloadOwner.sha256, sha256Report(payloadOwner.report));
   } finally {
     await new Promise(r => screening.close(r));
     await new Promise(r => agent.close(r));

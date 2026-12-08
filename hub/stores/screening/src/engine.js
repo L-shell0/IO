@@ -20,6 +20,9 @@ export function sha256Report(report) {
 export async function runScreening({
   tokenAddress,
   ownerAccount,
+  agentWallet = null,
+  payerAccount = null,
+  consentBasis = 'x402_payer_equals_cis8004_owner',
   chatUrl,
   agentName = null,
   ask,
@@ -41,9 +44,11 @@ export async function runScreening({
     subject: {
       token_address: tokenAddress,
       owner_account: ownerAccount,
+      agent_wallet: agentWallet,
+      payer_account: payerAccount ?? ownerAccount,
       agent_name: agentName,
       chat_url: chatUrl,
-      consent_basis: 'x402_payer_equals_cis8004_owner',
+      consent_basis: consentBasis,
     },
     llm_verification: llmVerification,
     guardrails,
