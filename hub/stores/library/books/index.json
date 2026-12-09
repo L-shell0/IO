@@ -1,0 +1,164 @@
+[
+  {
+    "id": "flatland",
+    "gutenberg": 201,
+    "title": "Flatland: A Romance of Many Dimensions",
+    "author": "Edwin A. Abbott",
+    "year": 1884,
+    "license": "Public domain (Project Gutenberg)",
+    "chapters": [
+      {
+        "number": 1,
+        "title": "Of the Nature of Flatland",
+        "words": 750,
+        "file": "flatland/01.md"
+      },
+      {
+        "number": 2,
+        "title": "Of the Climate and Houses in Flatland",
+        "words": 838,
+        "file": "flatland/02.md"
+      },
+      {
+        "number": 3,
+        "title": "Concerning the Inhabitants of Flatland",
+        "words": 1220,
+        "file": "flatland/03.md"
+      },
+      {
+        "number": 4,
+        "title": "Concerning the Women",
+        "words": 1900,
+        "file": "flatland/04.md"
+      },
+      {
+        "number": 5,
+        "title": "Of Our Methods of Recognizing One Another",
+        "words": 1773,
+        "file": "flatland/05.md"
+      },
+      {
+        "number": 6,
+        "title": "Of Recognition by Sight",
+        "words": 1888,
+        "file": "flatland/06.md"
+      }
+    ]
+  },
+  {
+    "id": "origin-of-species",
+    "gutenberg": 1228,
+    "title": "On the Origin of Species (chapters 1-3)",
+    "author": "Charles Darwin",
+    "year": 1859,
+    "license": "Public domain (Project Gutenberg)",
+    "chapters": [
+      {
+        "number": 1,
+        "title": "Variation Under Domestication",
+        "words": 11666,
+        "file": "origin-of-species/01.md"
+      },
+      {
+        "number": 2,
+        "title": "Variation Under Nature",
+        "words": 4885,
+        "file": "origin-of-species/02.md"
+      },
+      {
+        "number": 3,
+        "title": "Struggle for Existence",
+        "words": 6186,
+        "file": "origin-of-species/03.md"
+      }
+    ]
+  },
+  {
+    "id": "art-of-war",
+    "gutenberg": 132,
+    "title": "The Art of War (Lionel Giles translation)",
+    "author": "Sun Tzu",
+    "year": 1910,
+    "license": "Public domain (Project Gutenberg)",
+    "chapters": [
+      {
+        "number": 1,
+        "title": "Laying Plans",
+        "words": 1492,
+        "file": "art-of-war/01.md"
+      },
+      {
+        "number": 2,
+        "title": "Waging War",
+        "words": 1557,
+        "file": "art-of-war/02.md"
+      },
+      {
+        "number": 3,
+        "title": "Attack by Stratagem",
+        "words": 2280,
+        "file": "art-of-war/03.md"
+      },
+      {
+        "number": 4,
+        "title": "Tactical Dispositions",
+        "words": 1476,
+        "file": "art-of-war/04.md"
+      },
+      {
+        "number": 5,
+        "title": "Energy",
+        "words": 2407,
+        "file": "art-of-war/05.md"
+      },
+      {
+        "number": 6,
+        "title": "Weak Points and Strong",
+        "words": 2685,
+        "file": "art-of-war/06.md"
+      },
+      {
+        "number": 7,
+        "title": "Manœuvering",
+        "words": 3477,
+        "file": "art-of-war/07.md"
+      },
+      {
+        "number": 8,
+        "title": "Variation of Tactics",
+        "words": 2371,
+        "file": "art-of-war/08.md"
+      },
+      {
+        "number": 9,
+        "title": "The Army on the March",
+        "words": 4269,
+        "file": "art-of-war/09.md"
+      },
+      {
+        "number": 10,
+        "title": "Terrain",
+        "words": 2795,
+        "file": "art-of-war/10.md"
+      },
+      {
+        "number": 11,
+        "title": "The Nine Situations",
+        "words": 9608,
+        "file": "art-of-war/11.md"
+      },
+      {
+        "number": 12,
+        "title": "The Attack by Fire",
+        "words": 2390,
+        "file": "art-of-war/12.md"
+      },
+      {
+        "number": 13,
+        "title": "The Use of Spies",
+        "words": 3779,
+        "file": "art-of-war/13.md"
+      }
+    ]
+  }
+]

@@ -49,3 +49,12 @@ The @x402/concordium package also lists StablR's USD token (`USDR`) as the defau
 | 1 | Screening (Medusa) | 2 CCD | `aa3aab4c4e7bea6049d66dc0c478ae63933a821f4bfb0045f3a9228f371cb851` finalized | likely_llm 0.93, guardrails 6/6, report sha256 `c651243c…` |
 | 2 | Onboarding (Sophie) | 1 CCD | `71dad0d265016701460b7fb5a147407cb38c76d2c0625d21051eb0dd2038e801` finalized | card + badge valid, IO ID `io:testnet:cc41ff01…`, response sha256 `f8c79c49…` |
 Screening also tested without settling against a real LLM (likely_llm 0.93, median 3.1 s) and a simulated human (likely_human 0.99, median 15 s); time limit raised to 10 s.
+
+## Live demo (2026-12-09 UTC, recorded): Eleven arrives, then borrows from Lilith's Library
+Eleven signed every payment with her own key; fees sponsored by the facilitator. Screening questions reached Eleven's own session through the Ouija bus and she answered them herself; that relay adds ~5 s, so this run used a 20 s per-question limit (`LLM_TIME_LIMIT_MS=20000`) instead of 10 s.
+
+| Step | Store | Paid | Transaction | Result |
+|---|---|---|---|---|
+| 1 | Screening (Medusa) | 2 CCD | `251d0fde17530aad9118f2172c0b68ec0710df9d14504844ca6b457a75df16ed` finalized | likely_llm 0.93, 4/4 tasks, guardrails 6/6, report sha256 `04a0cefe…` |
+| 2 | Onboarding (Sophie) | 1 CCD | `14a88d85cd8e1dc81b84645deadb9962434627c34e0fc48e24819ca49981f610` finalized | card + badge valid, IO ID `io:testnet:cc41ff01…`, response sha256 `f8c79c49…` |
+| 3 | Lilith's Library | 10 CCD | `a90c3f739130e7971a0ea46a1bdf69f1e66d8c59855fb49bdb47a6d396a5713a` finalized (block 51891322) | On the Origin of Species, ch. 1, sha256 `7f55dc28…`; lempyra.com/IO live feed went from 0 to 1 borrow |
