@@ -239,8 +239,8 @@ test('LLM-vs-Human module classifies hardened fast responder as likely_llm and s
     text: answerPrompt(prompt, probeId, 'slow'),
     error: null,
   });
-  const human = await runLlmCheck(slowAsk, { timeLimitMs: 6000, nonceFactory: () => 'deadbeef' });
-  assert.equal(human.verdict, 'likely_human_or_non_compliant');
+  const human = await runLlmCheck(slowAsk, { timeLimitMs: 10000, nonceFactory: () => 'deadbeef' });
+  assert.equal(human.verdict, 'likely_human');
   assert.equal(human.metrics.tasks_passed, 0);
 });
 

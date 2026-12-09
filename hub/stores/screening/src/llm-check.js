@@ -209,7 +209,7 @@ export async function runLlmCheck(ask, { timeLimitMs = LLM_TIME_LIMIT_MS, nonceF
   if (llmScore >= 0.75 && accuracyScore >= 0.75 && speedScore >= 0.75) {
     verdict = 'likely_llm';
   } else if (llmScore < 0.40) {
-    verdict = 'likely_human_or_non_compliant';
+    verdict = 'likely_human';
   }
 
   const responseRatio = responded.length / results.length;

@@ -24,5 +24,5 @@ export const BADGE_CHECK_BASE = 'https://agent-registry-mcp.concordium.com/v1/ba
 export const REGISTRY_MCP_URL = 'https://agent-registry-mcp.concordium.com/mcp';
 export const MAX_REQUEST_BYTES = 8 * 1024;
 export const MAX_AGENT_RESPONSE_BYTES = 64 * 1024;
-export const PROBE_TIMEOUT_MS = Number(process.env.PROBE_TIMEOUT_MS ?? 6000);
-export const LLM_TIME_LIMIT_MS = Number(process.env.LLM_TIME_LIMIT_MS ?? 6000);
+export const PROBE_TIMEOUT_MS = Number(process.env.PROBE_TIMEOUT_MS ?? 15000);
+export const LLM_TIME_LIMIT_MS = Number(process.env.LLM_TIME_LIMIT_MS ?? 10000);
