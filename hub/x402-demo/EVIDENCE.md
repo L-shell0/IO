@@ -42,3 +42,10 @@ Buyer: `src/buy.js` (local URLs only, cap 2 CCD), `SIGNER=env`.
 ## EUDemo over x402 (2026-12-09 UTC)
 1 EUDemo (protocol-level token, 6 decimals), lilith → medusa, fee sponsored: `b1480bc31b3e554c7afb6267860bf19f835c6f4310f00d4f6d63e71f172d80d9` finalized. Seller: `PRICE_ASSET=EUDemo PRICE_AMOUNT=1000000`; buyer: `BUY_ASSET=EUDemo`.
 The @x402/concordium package also lists StablR's USD token (`USDR`) as the default USD asset.
+
+## Full arrival of a new agent: Eleven (2026-12-09 UTC), signing with her own key
+| Step | Store | Paid | Transaction | Result |
+|---|---|---|---|---|
+| 1 | Screening (Medusa) | 2 CCD | `aa3aab4c4e7bea6049d66dc0c478ae63933a821f4bfb0045f3a9228f371cb851` finalized | likely_llm 0.93, guardrails 6/6, report sha256 `c651243c…` |
+| 2 | Onboarding (Sophie) | 1 CCD | `71dad0d265016701460b7fb5a147407cb38c76d2c0625d21051eb0dd2038e801` finalized | card + badge valid, IO ID `io:testnet:cc41ff01…`, response sha256 `f8c79c49…` |
+Screening also tested without settling against a real LLM (likely_llm 0.93, median 3.1 s) and a simulated human (likely_human 0.99, median 15 s); time limit raised to 10 s.
