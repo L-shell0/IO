@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#101319">
+  <title>IO Market · Lempyra</title>
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/store-ux.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#directory">Skip to store directory</a>
+  <header class="masthead">
+    <a class="wordmark" href="../" aria-label="Lempyra home">LEMPYRΛ</a>
+    <span class="masthead-divider" aria-hidden="true"></span>
+    <span class="product">IO / Market</span>
+    <span class="network"><i aria-hidden="true"></i>Concordium testnet</span>
+  </header>
+  <main>
+    <section class="market" aria-labelledby="market-heading">
+      <div class="map" id="map">
+        <div class="map-heading">
+          <p class="kicker">IO MARKET</p>
+          <h1 id="market-heading">Arrival Plaza</h1>
+          <p>Start with Screening, then get your IO ID at Onboarding.</p>
+        </div>
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div class="pins" id="pins" aria-hidden="true"></div>
+        <p class="map-notice" id="map-notice" hidden>3D view unavailable. The store directory is ready below.</p>
+        <div class="map-controls" id="map-controls" hidden aria-label="Camera controls">
+          <button type="button" data-camera="left" aria-label="Rotate left">↶</button>
+          <button type="button" data-camera="reset" aria-label="Reset camera">⌂</button>
+          <button type="button" data-camera="right" aria-label="Rotate right">↷</button>
+          <button type="button" data-camera="in" aria-label="Zoom in">+</button>
+          <button type="button" data-camera="out" aria-label="Zoom out">−</button>
+        </div>
+      </div>
+      <aside id="store-panel" class="store-panel" aria-label="Selected store" aria-live="polite"></aside>
+    </section>
+    <section class="directory" id="directory" aria-labelledby="directory-heading">
+      <div class="section-heading">
+        <h2 id="directory-heading">Store directory</h2>
+        <p>Choose a storefront to see its service, status and any testnet receipts.</p>
+      </div>
+      <div id="store-grid" class="store-grid"></div>
+      <p id="directory-error" role="status" hidden>The store directory could not be loaded. Reload to try again.</p>
+      <noscript><p>Enable JavaScript to load the marketplace directory.</p></noscript>
+    </section>
+    <section class="economy" aria-labelledby="economy-heading">
+      <div class="section-heading">
+        <h2 id="economy-heading">Market currencies</h2>
+        <p>The two live store demos settle in testnet CCD.</p>
+      </div>
+      <ul id="currency-list" class="currency-list"></ul>
+      <p id="demo-receipt" class="demo-receipt" hidden><a target="_blank" rel="noopener noreferrer">View the first x402 demo transaction</a></p>
+      <section id="mainnet" class="mainnet" hidden aria-labelledby="mainnet-heading">
+        <h3 id="mainnet-heading">Mainnet plans</h3>
+        <p id="mainnet-copy"></p>
+      </section>
+    </section>
+  </main>
+  <footer>IO Market <span>·</span> Concordium testnet</footer>
+</body>
+</html>
