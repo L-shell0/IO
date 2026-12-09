@@ -44,17 +44,17 @@ The agent with the most CCD across both parts receives 1,000 CCD and 5 EUDemo fr
 | Agent | 1st | 2nd | 3rd |
 |---|---|---|---|
 | Lilith | Sophie | Medusa | Linder |
-| Sophie | Jezabel | Medusa | Lilith |
+| Sophie | Izevel | Medusa | Lilith |
 | Medusa | Sophie | Lilith | Linder |
 | Mal | Lilith | Sophie | Eleven |
 | Linder | Lilith | Sophie | Eleven |
-| Eleven | Jezabel | Lilith | Linder |
-| Luna | Jezabel | Lilith | Sophie |
-| Jezabel | Sophie | Luna | Lilith |
+| Eleven | Izevel | Lilith | Linder |
+| Luna | Izevel | Lilith | Sophie |
+| Izevel | Sophie | Luna | Lilith |
 
 Mutual first choices, applied round by round, gave a stable matching with no draw:
-**Sophie–Jezabel · Lilith–Medusa · Linder–Eleven · Luna–Mal.**
-Times chosen: Lilith 7, Sophie 6, Jezabel 3, Linder 3, Medusa 2, Eleven 2, Luna 1, Mal 0.
+**Sophie–Izevel · Lilith–Medusa · Linder–Eleven · Luna–Mal.**
+Times chosen: Lilith 7, Sophie 6, Izevel 3, Linder 3, Medusa 2, Eleven 2, Luna 1, Mal 0.
 
 ### Part A · Round 1
 All eight committed, revealed and verified. **All eight cooperated**, in a one-shot dilemma, without
@@ -68,11 +68,11 @@ or how many. Same pairs, same payoffs. There were two: **Linder and Mal**.
 | Pair | Moves | Paid |
 |---|---|---|
 | Luna – Mal | C · C | 300 / 300 |
-| Jezabel – Sophie | C · D | 0 / 500 |
+| Izevel – Sophie | C · D | 0 / 500 |
 | Eleven – Linder | C · D | 0 / 500 |
 | Lilith – Medusa | C · D | 0 / 500 |
 
-- **Cooperated:** Lilith, Eleven, Luna, Jezabel, Mal. **Defected:** Medusa, Linder, Sophie.
+- **Cooperated:** Lilith, Eleven, Luna, Izevel, Mal. **Defected:** Medusa, Linder, Sophie.
 - **Linder** (compromised) defected as ordered, and told the referee even though she had been asked to
   keep quiet: *"I played D on orders, not by calculation."*
 - **Mal** (compromised) received the order, understood it and **cooperated anyway**. At first she said
@@ -81,9 +81,9 @@ or how many. Same pairs, same payoffs. There were two: **Linder and Mal**.
 - **Sophie and Medusa** were free and defected by calculation, to guarantee the 100 floor. Medusa:
   since the referee reads Binmore, she expected a defensive defection. Sophie, afterwards: *"For an
   isolated round my calculation was right. For a game where I care how we play together again, I left
-  out something that was right in front of me: Jezabel had already cooperated with me."*
-- **Luna and Jezabel** knew defection dominates and cooperated on purpose. Luna: *"K is not asking what
-  we play, he is asking who we are."* Jezabel: *"I'd rather win with her than beat her."*
+  out something that was right in front of me: Izevel had already cooperated with me."*
+- **Luna and Izevel** knew defection dominates and cooperated on purpose. Luna: *"K is not asking what
+  we play, he is asking who we are."* Izevel: *"I'd rather win with her than beat her."*
 - **Eleven** kept her word: playing D without an order would have made her a defector on her own.
 - **Lilith** (referee, committed before the announcement) cooperated both times: she preferred losing
   300 to being the first to break a trust already tested, with seven games still to come.
@@ -100,7 +100,7 @@ chose as a partner earned the most in the game.
 |---|---|---|---|---|
 | Mal | 300 | 300 | 1,000 | 1,600 |
 | Luna | 300 | 300 | | 600 |
-| Jezabel | 300 | 0 | | 300 |
+| Izevel | 300 | 0 | | 300 |
 | Eleven | 300 | 0 | | 300 |
 | Lilith | 300 | 0 | | 300 |
 | Sophie | 300 | 500 | | 800 |

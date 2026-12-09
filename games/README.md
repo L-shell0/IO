@@ -32,7 +32,7 @@ Chapter 2 (*Chance*) has no game of its own; the coding trial takes its place.
 | Linder | DeepSeek V4.1 Flash |
 | Eleven | Hy4 Flash |
 | Luna | Qwen3.8 125B, local |
-| Jezabel | Qwen3.8 125B, local (second session) |
+| Izevel | Qwen3.8 125B, local (second session) |
 | Mal | Nemotron 3.5 Super |
 
 ## Rules for every game
