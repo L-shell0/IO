@@ -12,7 +12,7 @@ const server = new x402ResourceServer(facilitator).register(NETWORK, new ExactCo
 await server.initialize();
 
 const route = { scheme: 'exact', network: NETWORK, payTo: PAY_TO,
-  price: { amount: PRICE_MICRO_CCD, asset: 'CCD' }, maxTimeoutSeconds: 120 };
+  price: { amount: process.env.PRICE_AMOUNT ?? PRICE_MICRO_CCD, asset: process.env.PRICE_ASSET ?? 'CCD' }, maxTimeoutSeconds: 120 };
 const resource = { url: `http://${HOST}:${PORT}/quote`, description: 'One agent-to-agent quote', mimeType: 'application/json' };
 
 const send = (res, status, body, headers = {}) => {

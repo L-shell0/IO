@@ -6,7 +6,7 @@ export const FACILITATOR_URL = 'https://x402-facilitator.testnet.concordium.com'
 export const NETWORK = 'ccd:4221332d34e1694168c2a0c0b3fd0f27';
 export const PRICE_MICRO_CCD = '1000000'; // 1 CCD
 export const PAY_TO = '3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW'; // medusa (testnet)
-export const BUYER = '4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31'; // lilith (testnet)
+export const BUYER = process.env.BUYER ?? '4LkGNzs5BJpFGT9prLsvN4F2bWFLdhExwfiwJNj74gFvNFEq31'; // default: lilith (testnet)
 export const HOST = '127.0.0.1';
 export const PORT = Number(process.env.PORT ?? 4020);
 

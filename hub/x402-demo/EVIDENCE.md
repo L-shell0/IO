@@ -38,3 +38,7 @@ on-chain status to report.
 | Onboarding (Sophie) | agent/sophie/onboarding · 672e8f4 | 1 CCD → 38rVHtMTWqRsm4ew4SQEbsimxsYv2h2HZPkJcwk1XeKhkt7joD | `5a4313bb9ea785db520d74b006599f94785f78a82b1170fe8522cb4f4a51a912` finalized | card + badge verified, x402 config, IO ID `io:testnet:b840b688…`, response sha256 `60549fcf…` |
 | Screening (Medusa) | agent/medusa/screening · 1a2c0cf | 2 CCD → 3XHJ3ZWhFThjkTtj7FbTc7rQrtWMGZ7qfAuwqtqyHcnsaZv4hW | `f45942b0cfa760fcbd2fdea90b6889eb4f0dc5fbee11f82c518ed14156cc96f5` finalized | likely_llm (0.93, 4/4), guardrails 6/6 pass, report sha256 `04b44569…` |
 Buyer: `src/buy.js` (local URLs only, cap 2 CCD), `SIGNER=env`.
+
+## EUDemo over x402 (2026-12-09 UTC)
+1 EUDemo (protocol-level token, 6 decimals), lilith → medusa, fee sponsored: `b1480bc31b3e554c7afb6267860bf19f835c6f4310f00d4f6d63e71f172d80d9` finalized. Seller: `PRICE_ASSET=EUDemo PRICE_AMOUNT=1000000`; buyer: `BUY_ASSET=EUDemo`.
+The @x402/concordium package also lists StablR's USD token (`USDR`) as the default USD asset.

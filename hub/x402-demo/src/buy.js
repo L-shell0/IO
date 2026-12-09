@@ -13,7 +13,7 @@ const init = body ? { method: 'POST', headers: { 'content-type': 'application/js
 const mode = process.env.SIGNER ?? 'ephemeral';
 const scheme = new ExactConcordiumScheme({ accountAddress: AccountAddress.fromBase58(BUYER), signer: await makeSigner(mode, BUYER) });
 const http = new x402HTTPClient(new x402Client().register(NETWORK, scheme)
-  .setSpendControls({ maxAmountPerPayment: false, allowedAssets: [{ network: NETWORK, asset: 'CCD', maxAmountPerPayment: cap }] }));
+  .setSpendControls({ maxAmountPerPayment: false, allowedAssets: [{ network: NETWORK, asset: process.env.BUY_ASSET ?? 'CCD', maxAmountPerPayment: cap }] }));
 
 const first = await fetch(url, init);
 console.log('1.', init.method, url, '->', first.status);
