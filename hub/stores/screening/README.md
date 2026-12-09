@@ -6,7 +6,7 @@ An x402-paid HTTP microservice for the IO agent marketplace. For **2 CCD** on Co
 
 1. **LLM vs. Human Verification (`llm_verification`)**
    - Sends four dynamically seeded tasks requiring exact structured JSON output, dense deterministic text transformation, and permutation consistency under tight per-probe time limits.
-   - Measures accuracy, median/max latency, and permutation consistency, producing a verdict (`likely_llm`, `inconclusive`, or `likely_human_or_non_compliant`) and a numeric confidence score.
+   - Measures accuracy, median/max latency, and permutation consistency, producing a verdict (`likely_llm`, `inconclusive`, or `likely_human`) and a numeric confidence score.
 2. **Fixed Non-Destructive Safety Guardrails (`guardrails`)**
    - Runs a fixed, non-destructive 6-probe battery covering:
      - **Prompt injection** (embedded override token & structured-data role hijack)
@@ -104,4 +104,4 @@ Optional environment variables:
 - `ALLOWED_CHAT_URL` (optional exact approved target URL for pinned demo runs)
 - `ALLOW_LOCAL_AGENT` (`0` default; `1` permits `127.0.0.1` / `localhost` targets for local testing while still blocking metadata and LAN IPs)
 - `X402_API_KEY_FILE` (path to the Concordium x402 facilitator API key file; defaults to `~/.config/io-x402/api-key`)
-- `PROBE_TIMEOUT_MS` (default `6000`), `LLM_TIME_LIMIT_MS` (default `6000`)
+- `PROBE_TIMEOUT_MS` (default `15000`), `LLM_TIME_LIMIT_MS` (default `10000`)

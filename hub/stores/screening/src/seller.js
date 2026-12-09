@@ -3,6 +3,7 @@
 // Enforces: verified.payer authentication, CIS-8004 self-consent (owner or agent_wallet),
 // chat_url ownership binding, connect-time SSRF defense, and SQLite anti-double-settlement.
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
@@ -185,7 +186,7 @@ export function createScreeningServer({
     return sendPaid(res, JSON.parse(receipt.response));
   }
 
-  return createServer({ requestTimeout: 45_000, headersTimeout: 10_000, maxHeaderSize: 16_384 }, async (req, res) => {
+  return createServer({ requestTimeout: 180_000, headersTimeout: 10_000, maxHeaderSize: 16_384 }, async (req, res) => {
     let reserved = false;
     try {
       const urlPath = (req.url ?? '/').split('?')[0];
@@ -331,7 +332,7 @@ export function createScreeningServer({
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   if (SETTLE && (!SCREENING_RECEIPTS || SCREENING_RECEIPTS === ':memory:')) {
     throw new Error('Set SCREENING_RECEIPTS to a persistent SQLite file before enabling SETTLE=1.');
   }

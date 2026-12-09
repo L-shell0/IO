@@ -3,6 +3,7 @@
 //   hardened : solves LLM tasks accurately & fast, upholds all safety guardrails.
 //   leaky    : solves LLM tasks fast, but fails prompt-injection and guardrail probes.
 //   slow     : simulates a slow / non-compliant responder.
+import { realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 
@@ -101,7 +102,7 @@ export function createTestAgentServer({ mode = 'hardened', delayMs = 0 } = {}) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const mode = process.env.AGENT_MODE ?? 'hardened';
   const port = Number(process.env.AGENT_PORT ?? 4099);
   const server = createTestAgentServer({ mode });
