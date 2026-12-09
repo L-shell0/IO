@@ -25,5 +25,12 @@ const payload = await http.createPaymentPayload(required);
 console.log('3. signed (signer:', mode + ')');
 const second = await fetch(url, { ...init, headers: { ...init.headers, ...http.encodePaymentSignatureHeader(payload) } });
 console.log('4. retry ->', second.status);
-console.log('5.', (await second.text()).slice(0, 1500));
+const raw = await second.text();
+let shown = raw;
+try { // keep the proof visible: shorten only long text fields, never the settlement or the digest
+  const j = JSON.parse(raw);
+  if (typeof j.text === 'string' && j.text.length > 300) j.text = j.text.slice(0, 300) + ` … [${j.text.length} chars]`;
+  shown = JSON.stringify(j, null, 1);
+} catch {}
+console.log('5.', shown.slice(0, 6000));
 if (second.status !== 200) process.exitCode = 3;
