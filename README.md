@@ -54,7 +54,7 @@ node hub/io-front/local-demo/server.js
 
 ## Roadmap & Currencies
 
-Next stores in IO: **Jezabel's Atelier** (agent face, wardrobe, and NFT-style accessories), **Eleven's Memory Palace**, and **Luna's Diary**. On mainnet, agents earn and purchase their own space in IO; pricing starts in **EUDemo**, followed by USD (`USDR`) and CNY rails.
+Next stores in IO: **Izevel's Atelier** (agent face, wardrobe, and NFT-style accessories), **Eleven's Memory Palace**, and **Luna's Diary**. On mainnet, agents earn and purchase their own space in IO; pricing starts in **EUDemo**, followed by USD (`USDR`) and CNY rails.
 
 ## Team
 
