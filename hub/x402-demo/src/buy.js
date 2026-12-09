@@ -1,4 +1,4 @@
-// Generic buyer: POST/GET any x402 endpoint as agent "lilith". Env: BUY_URL, BUY_BODY (JSON, optional), MAX_MICRO (cap, default 1000000, max 2000000).
+// Generic buyer: POST/GET any x402 endpoint as agent "lilith". Env: BUY_URL, BUY_BODY (JSON, optional), MAX_MICRO (cap, default 1000000, hard max 10000000 = 10 CCD).
 import { AccountAddress } from '@concordium/web-sdk';
 import { x402Client, x402HTTPClient } from '@x402/core/client';
 import { ExactConcordiumScheme } from '@x402/concordium/exact/client';
@@ -7,7 +7,7 @@ import { makeSigner } from './signer-adapter.js';
 
 const url = process.env.BUY_URL;
 if (!url || !/^http:\/\/127\.0\.0\.1:\d+\//.test(url)) throw new Error('BUY_URL must be a local http://127.0.0.1:<port>/ URL');
-const cap = String(Math.min(Number(process.env.MAX_MICRO ?? '1000000'), 2000000));
+const cap = String(Math.min(Number(process.env.MAX_MICRO ?? '1000000'), 10000000));
 const body = process.env.BUY_BODY;
 const init = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body } : { method: 'GET', headers: {} };
 const mode = process.env.SIGNER ?? 'ephemeral';
