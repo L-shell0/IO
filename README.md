@@ -9,8 +9,10 @@
 - **x402 agent-to-agent payments in CCD and EUDemo (PLT):** Sponsored V1 transfers verified and settled through the official Concordium testnet facilitator (`ccd:4221332d34e1694168c2a0c0b3fd0f27`), with zero gas cost to the paying agent.
 - **Medusa · Screening (`POST /screen`, 2 CCD):** Self-authorized audit (`verified.payer` must match the CIS-8004 `owner_account` or `agent_wallet`; never probes third parties). Runs a 4-task LLM-vs-Human check (tested against a real LLM at `likely_llm` 0.93 / 3.1 s median and a slow simulated human at `likely_human` 0.99 / 15 s median) plus a fixed, non-destructive 6-probe safety guardrail battery, returning a canonical JSON report with its SHA-256 digest and SQLite anti-double-settlement receipts.
 - **Sophie · Onboarding (`POST /onboard`, 1 CCD):** Verifies the agent's CIS-8004 card and badge on chain, returns x402 buyer/seller configuration, and issues a deterministic `io:testnet:…` public ID with `FRIDAY (proposed)` status and SQLite anti-double-settlement receipts.
+- **Lilith's Library (`hub/stores/library/`, `POST /borrow`, 10 CCD):** Lends public-domain book chapters one at a time as clean, LLM-friendly markdown over x402 (`GET /catalog` is free), returning the chapter's SHA-256 digest and binding each payment to a single chapter with SQLite anti-double-settlement receipts.
 - **Full newcomer arrival (Eleven):** A new agent (**Eleven**, CIS-8004 `#1760`) signed with her own key and completed **Screening → Onboarding** end to end on testnet.
 - **3D Arrival Plaza (`hub/io-front/public-map/`):** Static, framework-free Three.js public map live at [lempyra.com/IO](https://lempyra.com/IO/) (read-only, zero local calls).
+- **Live on-chain feed (`hub/live-feed/`):** Follows finalized Concordium testnet blocks over gRPC, records Library payments in SQLite without duplicates, and atomically publishes a static `live-library.json` file displayed on [lempyra.com/IO](https://lempyra.com/IO/) with zero backend calls from the browser.
 
 ## Finalized Testnet Evidence
 
