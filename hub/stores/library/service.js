@@ -55,7 +55,17 @@ async function readInput(req) {
   return { input: { book, chapter } };
 }
 
-export function createLibrary({ server, route, resource, codec, receipts, settle, books = loadBooks() }) {
+const concordiumPayment = {
+  key(payload) {
+    const transaction = Transaction.signableFromJSON(payload.payload.signedTransaction);
+    return sha256(Transaction.toJSONString(transaction));
+  },
+  isFinalized: signature => HASH.test(signature),
+};
+
+export function createLibrary({
+  server, route, resource, codec, receipts, settle, books = loadBooks(), payment = concordiumPayment,
+}) {
   function paid(res, body) {
     return send(res, 200, body, { 'PAYMENT-RESPONSE': codec.encodePaymentResponseHeader(body.settlement) });
   }
@@ -96,34 +106,59 @@ export function createLibrary({ server, route, resource, codec, receipts, settle
         return await challenge('payment must target this x402 v2 resource');
       }
       const accepted = server.findMatchingRequirements(requirements, payload);
-      if (!accepted) return await challenge('no matching payment', payload);
+      if (!accepted || (payment.matches && !payment.matches(payload.accepted))) {
+        return await challenge('no matching payment', payload);
+      }
       let paymentKey;
       try {
-        const transaction = Transaction.signableFromJSON(payload.payload.signedTransaction);
-        paymentKey = sha256(Transaction.toJSONString(transaction));
+        paymentKey = await payment.key(payload);
       } catch {
-        return send(res, 400, { error: 'invalid signed transaction' });
+        return send(res, payment.payer ? 403 : 400, { error: 'invalid signed transaction or payer' });
       }
       // One payment buys one chapter: the receipt binds the payment to the first chapter requested with it.
       const requestKey = sha256(JSON.stringify(input));
+      const fulfill = settlement => {
+        const body = { book: input.book, chapter: input.chapter, title: chapter.title, format: 'markdown',
+          text: chapter.text, sha256: sha256(chapter.text), settlement };
+        receipts.finish(paymentKey, body);
+        return paid(res, body);
+      };
       const receipt = receipts?.find(paymentKey);
-      if (receipt) return previous(res, receipt, requestKey);
+      const recovery = req.headers['x-io-settlement'];
+      if (receipt) {
+        if (receipt.request_key === requestKey && !receipt.response && recovery && payment.reconcile) {
+          const settlement = await payment.reconcile(recovery, paymentKey, 1);
+          if (settlement) return fulfill(settlement);
+        }
+        return previous(res, receipt, requestKey);
+      }
+      if (recovery) return send(res, 409, { error: 'no pending payment for this transaction' });
 
       const verified = await server.verifyPayment(payload, accepted);
       if (!verified.isValid) return await challenge('payment verification failed', payload);
+      if (payment.payer && verified.payer !== payment.payer) {
+        return send(res, 403, { error: 'payment must be signed by the configured demo buyer' });
+      }
       if (!settle) return send(res, 200, { verified: true, settled: false });
 
       reserved = receipts.reserve(paymentKey, requestKey);
       if (!reserved) return previous(res, receipts.find(paymentKey), requestKey);
-      const settlement = await server.settlePayment(payload, accepted);
-      if (!settlement.success || settlement.payer !== verified.payer || settlement.network !== route.network
-          || !HASH.test(settlement.transaction)) {
+      const reported = await server.settlePayment(payload, accepted);
+      const settlement = payment.reconcile
+        ? await payment.reconcile(reported?.transaction, paymentKey)
+        : reported.success && reported.payer === verified.payer && reported.network === route.network
+          && await payment.isFinalized(reported.transaction) ? reported : null;
+      if (!settlement) {
+        if (payment.reconcile) {
+          console.warn('Solana settlement pending', {
+            signature: reported?.transaction || undefined,
+            facilitatorSuccess: reported?.success,
+            reason: reported?.errorReason,
+          });
+        }
         return send(res, 502, { error: 'settlement requires reconciliation; do not pay again' });
       }
-      const body = { book: input.book, chapter: input.chapter, title: chapter.title, format: 'markdown',
-        text: chapter.text, sha256: sha256(chapter.text), settlement };
-      receipts.finish(paymentKey, body);
-      return paid(res, body);
+      return fulfill(settlement);
     } catch {
       return send(res, 503, { error: reserved ? 'settlement requires reconciliation; do not pay again' : 'library temporarily unavailable' });
     }

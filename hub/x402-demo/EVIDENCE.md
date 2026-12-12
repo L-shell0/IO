@@ -58,3 +58,9 @@ Eleven signed every payment with her own key; fees sponsored by the facilitator.
 | 1 | Screening (Medusa) | 2 CCD | `251d0fde17530aad9118f2172c0b68ec0710df9d14504844ca6b457a75df16ed` finalized | likely_llm 0.93, 4/4 tasks, guardrails 6/6, report sha256 `04a0cefe…` |
 | 2 | Onboarding (Sophie) | 1 CCD | `14a88d85cd8e1dc81b84645deadb9962434627c34e0fc48e24819ca49981f610` finalized | card + badge valid, IO ID `io:testnet:cc41ff01…`, response sha256 `f8c79c49…` |
 | 3 | Lilith's Library | 10 CCD | `a90c3f739130e7971a0ea46a1bdf69f1e66d8c59855fb49bdb47a6d396a5713a` finalized (block 51891322) | On the Origin of Species, ch. 1, sha256 `7f55dc28…`; lempyra.com/IO live feed went from 0 to 1 borrow |
+
+## Solana Bootcamp Week 1 · Library
+
+- `POST /borrow` returned HTTP 402 for 5,000 base units of official Solana Devnet USDC. The buyer signed once, the public x402 facilitator paid the network fee, and Library released *The Art of War*, chapter 2, with HTTP 200 after finalization. [Devnet transaction](https://explorer.solana.com/tx/5rzZVVNaWdfH4LVW6pSeEo4764MJFwMa7yP5a6iJugDr7sipjB5y44XaX1Zmuaa7BYXYrhaxXKUpMKRmgqkZxVhL?cluster=devnet)
+- The identical retry returned the same chapter and receipt. Reusing the payment for another chapter returned HTTP 409.
+- An earlier 0.01 USDC test payment finalized while Library returned HTTP 502. Recovery using its original signature returned HTTP 200 and the original chapter without another settlement. [Recovered Devnet transaction](https://explorer.solana.com/tx/27QGXNM3mha7vPt31c511WLaDYCumkokWgHpYarH2zD45SUkkWh9c4t4x7N494RJC9SPUR5kRZQqH7QRBJm1ZGd1?cluster=devnet)

@@ -60,3 +60,40 @@ so the signer was not configured there.
 
 With `SIGNER=ephemeral` the whole path runs: 402 challenge, payload built, retry, facilitator `/verify`, which answers
 `invalid_sender_signature` (expected: the key is not a credential of the on-chain account). Nothing was settled.
+
+## Solana Devnet · Library
+
+Use Node 22+ with SQLite support. Install the locked packages with `npm ci --ignore-scripts` from this directory. The existing Concordium demo commands continue to use Concordium; the Library selects Solana with `LIBRARY_CHAIN=solana`.
+
+The Solana example uses [x402 V2 exact](https://solana.com/developers/docs/payments/agentic-payments/x402), the [public x402 facilitator](https://x402.org/facilitator/supported), and [Circle's official devnet USDC mint](https://developers.circle.com/stablecoins/usdc-contract-addresses). A chapter costs **0.005 devnet USDC** (5,000 base units). Use two fresh devnet wallets with USDC token accounts and fund the buyer with [Circle's testnet faucet](https://faucet.circle.com/). The faucet uses reCAPTCHA. The facilitator sponsors the transaction fee. Keep the Solana CLI-format keypair files outside Git with mode 0600.
+
+In both shells, export the public wallet addresses and choose a persistent receipt database outside the checkout:
+
+```sh
+export SOLANA_PAY_TO=<seller-public-key>
+export SOLANA_BUYER=<buyer-public-key>
+export LIBRARY_RECEIPTS=/absolute/path/library-solana.sqlite
+```
+
+From `hub/x402-demo`, start the loopback seller and run the buyer:
+
+```sh
+LIBRARY_CHAIN=solana SETTLE=1 node ../stores/library/index.js
+
+# In the buyer shell, first verify the 402 offer.
+node src/buy-solana.js art-of-war 1
+
+# Authorize exactly one payment and exercise the duplicate protections.
+SOLANA_BUYER_KEYPAIR=/absolute/path/buyer.keypair.json \
+  SOLANA_PAY=1 SOLANA_REPLAY=1 node src/buy-solana.js art-of-war 1
+```
+
+The buyer prints the chapter, its SHA-256, the finalized signature and its devnet explorer link. A retry with the same payment and chapter returns the original receipt. Reusing it for a different chapter returns HTTP 409. The server reserves the payment before settlement and checks the finalized Solana transaction against the signed message, payer, recipient, mint and amount before releasing a chapter.
+
+If settlement is uncertain, get the original signature from the devnet explorer or seller output. Keep the original receipt database and use the same chapter, wallet configuration, and offered amount for recovery. If the price changed, temporarily set `SOLANA_PRICE_BASE_UNITS` in both shells to the original amount. Run the buyer with `SOLANA_RECOVER_SIGNATURE=<original-signature>` and with `SOLANA_PAY` unset. Recovery reads the already-finalized wire transaction and completes its existing receipt without a signing key or a settlement call.
+
+Run the tests from this directory:
+
+```sh
+node --test test/solana-library.test.js ../stores/library/service.test.js
+```
